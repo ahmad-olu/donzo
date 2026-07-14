@@ -9,7 +9,12 @@ class ChecklistsController extends _$ChecklistsController {
   @override
   Future<List<Checklist>> build() async {
     final repository = await ref.watch(checklistRepositoryProvider.future);
-    final checklists = await repository.readAll();
+    final scheduler = ref.watch(resetPolicySchedulerProvider);
+    final checklists = await _applyDueResets(
+      repository: repository,
+      scheduler: scheduler,
+      now: DateTime.now(),
+    );
     checklists.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return checklists;
   }
@@ -163,5 +168,24 @@ class ChecklistsController extends _$ChecklistsController {
       id: existingItem.id,
       isChecked: existingItem.isChecked,
     );
+  }
+
+  Future<List<Checklist>> _applyDueResets({
+    required ChecklistRepository repository,
+    required ResetPolicyScheduler scheduler,
+    required DateTime now,
+  }) async {
+    final checklists = await repository.readAll();
+    final updatedChecklists = <Checklist>[];
+
+    for (final checklist in checklists) {
+      final updatedChecklist = scheduler.applyIfDue(checklist, now);
+      if (updatedChecklist != checklist) {
+        await repository.save(updatedChecklist);
+      }
+      updatedChecklists.add(updatedChecklist);
+    }
+
+    return updatedChecklists;
   }
 }

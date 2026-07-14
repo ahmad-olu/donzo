@@ -124,6 +124,44 @@ void main() {
       expect(find.text('1/2 done'), findsOneWidget);
     });
 
+    testWidgets('applies due scheduled reset when checklists load', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Daily routine',
+            rawItemsText: 'One\nTwo',
+            resetPolicy: const ResetPolicy.daily(),
+            createdAt: now.subtract(const Duration(days: 2)),
+            updatedAt: now.subtract(const Duration(days: 2)),
+            lastResetAt: now.subtract(const Duration(days: 1)),
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'One', isChecked: true),
+              ChecklistItem(id: 'item-2', text: 'Two', isChecked: true),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists.single.completedCount, 0);
+      expect(repository.savedChecklists.single.lastResetAt, isNotNull);
+      expect(find.text('0/2 done'), findsOneWidget);
+    });
+
     testWidgets('confirms before deleting checklist', (tester) async {
       final now = DateTime(2026, 7, 14);
       final repository = FakeChecklistRepository(

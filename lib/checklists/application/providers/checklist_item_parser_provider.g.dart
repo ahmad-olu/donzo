@@ -57,6 +57,54 @@ final class ChecklistItemParserProvider
 String _$checklistItemParserHash() =>
     r'0c95f7a0cf6fd258271caffba2f15e72a3b7374a';
 
+@ProviderFor(resetPolicyScheduler)
+final resetPolicySchedulerProvider = ResetPolicySchedulerProvider._();
+
+final class ResetPolicySchedulerProvider
+    extends
+        $FunctionalProvider<
+          ResetPolicyScheduler,
+          ResetPolicyScheduler,
+          ResetPolicyScheduler
+        >
+    with $Provider<ResetPolicyScheduler> {
+  ResetPolicySchedulerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'resetPolicySchedulerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$resetPolicySchedulerHash();
+
+  @$internal
+  @override
+  $ProviderElement<ResetPolicyScheduler> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ResetPolicyScheduler create(Ref ref) {
+    return resetPolicyScheduler(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ResetPolicyScheduler value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ResetPolicyScheduler>(value),
+    );
+  }
+}
+
+String _$resetPolicySchedulerHash() =>
+    r'0c71fda070353f2b71fe71fd453b87d5b272e117';
+
 @ProviderFor(checklistLocalDataSource)
 final checklistLocalDataSourceProvider = ChecklistLocalDataSourceProvider._();
 

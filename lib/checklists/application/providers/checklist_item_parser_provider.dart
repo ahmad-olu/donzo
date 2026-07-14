@@ -10,6 +10,11 @@ ChecklistItemParser checklistItemParser(Ref ref) {
 }
 
 @riverpod
+ResetPolicyScheduler resetPolicyScheduler(Ref ref) {
+  return const ResetPolicyScheduler();
+}
+
+@riverpod
 Future<ChecklistLocalDataSource> checklistLocalDataSource(Ref ref) {
   return HiveChecklistLocalDataSource.open();
 }
