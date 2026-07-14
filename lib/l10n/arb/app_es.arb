@@ -117,9 +117,62 @@
     "@reminderSectionTitle": {
         "description": "Título de la sección de recordatorios."
     },
-    "reminderManualOnlyMessage": "Manual por ahora. Los recordatorios por hora y ubicación se agregarán aquí.",
-    "@reminderManualOnlyMessage": {
-        "description": "Mensaje provisional antes de implementar la programación de recordatorios."
+    "reminderSectionMessage": "Agrega un recordatorio por hora para esta lista.",
+    "@reminderSectionMessage": {
+        "description": "Texto de ayuda para configurar recordatorios."
+    },
+    "timeReminderToggle": "Recordatorio por hora",
+    "@timeReminderToggle": {
+        "description": "Etiqueta para activar un recordatorio por hora."
+    },
+    "timeReminderPickTime": "Hora: {time}",
+    "@timeReminderPickTime": {
+        "description": "Botón para seleccionar hora de recordatorio.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timeReminderWeekdaysLabel": "Repetir",
+    "@timeReminderWeekdaysLabel": {
+        "description": "Etiqueta para selector de días."
+    },
+    "timeReminderEveryDay": "Se repite todos los días.",
+    "@timeReminderEveryDay": {
+        "description": "Resumen cuando no se eligen días específicos."
+    },
+    "timeReminderSelectedDays": "Se repite en los días seleccionados.",
+    "@timeReminderSelectedDays": {
+        "description": "Resumen cuando se eligen días específicos."
+    },
+    "weekdayMondayShort": "Lun",
+    "@weekdayMondayShort": {
+        "description": "Etiqueta corta para lunes."
+    },
+    "weekdayTuesdayShort": "Mar",
+    "@weekdayTuesdayShort": {
+        "description": "Etiqueta corta para martes."
+    },
+    "weekdayWednesdayShort": "Mié",
+    "@weekdayWednesdayShort": {
+        "description": "Etiqueta corta para miércoles."
+    },
+    "weekdayThursdayShort": "Jue",
+    "@weekdayThursdayShort": {
+        "description": "Etiqueta corta para jueves."
+    },
+    "weekdayFridayShort": "Vie",
+    "@weekdayFridayShort": {
+        "description": "Etiqueta corta para viernes."
+    },
+    "weekdaySaturdayShort": "Sáb",
+    "@weekdaySaturdayShort": {
+        "description": "Etiqueta corta para sábado."
+    },
+    "weekdaySundayShort": "Dom",
+    "@weekdaySundayShort": {
+        "description": "Etiqueta corta para domingo."
     },
     "saveChecklistAction": "Guardar lista",
     "@saveChecklistAction": {

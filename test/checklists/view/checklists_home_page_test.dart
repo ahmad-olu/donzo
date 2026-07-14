@@ -61,7 +61,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Reminders'), findsOneWidget);
-      expect(find.textContaining('Manual for now'), findsOneWidget);
+      expect(find.text('Time reminder'), findsOneWidget);
 
       await tester.tap(find.text('Save checklist'));
       await tester.pumpAndSettle();
@@ -69,6 +69,56 @@ void main() {
       expect(find.text('Leaving home'), findsOneWidget);
       expect(find.text('0/3 done'), findsOneWidget);
       expect(repository.savedChecklists.single.items, hasLength(3));
+    });
+
+    testWidgets('saves a time reminder with selected weekdays', (tester) async {
+      tester.view.physicalSize = const Size(800, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Morning');
+      await tester.enterText(find.byType(TextFormField).last, 'Water\nKeys');
+      await tester.drag(
+        find.byKey(const ValueKey('createChecklistFormList')),
+        const Offset(0, -560),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      expect(find.text('Mon'), findsOneWidget);
+      await tester.tap(find.text('Mon'));
+      await tester.tap(find.text('Wed'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Time: 9:00 AM'), findsOneWidget);
+      expect(find.text('Repeats on selected days.'), findsOneWidget);
+
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      final trigger = repository.savedChecklists.single.reminderTriggers.single;
+      expect(trigger.type, ReminderTriggerType.time);
+      expect(trigger.hour, 9);
+      expect(trigger.minute, 0);
+      expect(trigger.weekdays, [1, 3]);
     });
 
     testWidgets('validates very large pasted checklist text', (tester) async {

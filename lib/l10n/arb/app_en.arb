@@ -117,9 +117,62 @@
     "@reminderSectionTitle": {
         "description": "Title for the reminder setup section."
     },
-    "reminderManualOnlyMessage": "Manual for now. Time and location reminders will be added here.",
-    "@reminderManualOnlyMessage": {
-        "description": "Placeholder message for reminder setup before reminder scheduling is implemented."
+    "reminderSectionMessage": "Add a time reminder for this checklist.",
+    "@reminderSectionMessage": {
+        "description": "Helper text for reminder setup."
+    },
+    "timeReminderToggle": "Time reminder",
+    "@timeReminderToggle": {
+        "description": "Toggle label for enabling a time reminder."
+    },
+    "timeReminderPickTime": "Time: {time}",
+    "@timeReminderPickTime": {
+        "description": "Button label for selecting a reminder time.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "timeReminderWeekdaysLabel": "Repeat on",
+    "@timeReminderWeekdaysLabel": {
+        "description": "Label for weekday selector in reminder setup."
+    },
+    "timeReminderEveryDay": "Repeats every day.",
+    "@timeReminderEveryDay": {
+        "description": "Summary shown when no specific weekdays are selected."
+    },
+    "timeReminderSelectedDays": "Repeats on selected days.",
+    "@timeReminderSelectedDays": {
+        "description": "Summary shown when specific weekdays are selected."
+    },
+    "weekdayMondayShort": "Mon",
+    "@weekdayMondayShort": {
+        "description": "Short weekday label for Monday."
+    },
+    "weekdayTuesdayShort": "Tue",
+    "@weekdayTuesdayShort": {
+        "description": "Short weekday label for Tuesday."
+    },
+    "weekdayWednesdayShort": "Wed",
+    "@weekdayWednesdayShort": {
+        "description": "Short weekday label for Wednesday."
+    },
+    "weekdayThursdayShort": "Thu",
+    "@weekdayThursdayShort": {
+        "description": "Short weekday label for Thursday."
+    },
+    "weekdayFridayShort": "Fri",
+    "@weekdayFridayShort": {
+        "description": "Short weekday label for Friday."
+    },
+    "weekdaySaturdayShort": "Sat",
+    "@weekdaySaturdayShort": {
+        "description": "Short weekday label for Saturday."
+    },
+    "weekdaySundayShort": "Sun",
+    "@weekdaySundayShort": {
+        "description": "Short weekday label for Sunday."
     },
     "saveChecklistAction": "Save checklist",
     "@saveChecklistAction": {

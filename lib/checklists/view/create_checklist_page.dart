@@ -19,6 +19,9 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
   final _itemsController = TextEditingController();
   final _customResetHoursController = TextEditingController(text: '24');
   ResetPolicyType _resetPolicyType = ResetPolicyType.manual;
+  bool _timeReminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
+  final _reminderWeekdays = <int>{};
 
   bool get _isEditing => widget.checklist != null;
 
@@ -34,6 +37,15 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
       final interval = checklist.resetPolicy.interval;
       if (interval != null) {
         _customResetHoursController.text = interval.inHours.toString();
+      }
+      final timeTrigger = _firstTimeReminderTrigger(checklist.reminderTriggers);
+      if (timeTrigger != null) {
+        _timeReminderEnabled = true;
+        _reminderTime = TimeOfDay(
+          hour: timeTrigger.hour ?? 9,
+          minute: timeTrigger.minute ?? 0,
+        );
+        _reminderWeekdays.addAll(timeTrigger.weekdays);
       }
     }
   }
@@ -58,6 +70,7 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
         title: _titleController.text,
         rawItemsText: _itemsController.text,
         resetPolicy: _resetPolicy(),
+        reminderTriggers: _reminderTriggers(),
       );
     } else {
       await controller.updateChecklist(
@@ -65,6 +78,7 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
         title: _titleController.text,
         rawItemsText: _itemsController.text,
         resetPolicy: _resetPolicy(),
+        reminderTriggers: _reminderTriggers(),
       );
     }
 
@@ -83,6 +97,40 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
         Duration(hours: int.parse(_customResetHoursController.text)),
       ),
     };
+  }
+
+  List<ReminderTrigger> _reminderTriggers() {
+    if (!_timeReminderEnabled) {
+      return const [];
+    }
+
+    return [
+      ReminderTrigger.time(
+        hour: _reminderTime.hour,
+        minute: _reminderTime.minute,
+        weekdays: _reminderWeekdays.toList()..sort(),
+      ),
+    ];
+  }
+
+  Future<void> _pickReminderTime() async {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (pickedTime != null) {
+      setState(() => _reminderTime = pickedTime);
+    }
+  }
+
+  ReminderTrigger? _firstTimeReminderTrigger(List<ReminderTrigger> triggers) {
+    for (final trigger in triggers) {
+      if (trigger.type == ReminderTriggerType.time) {
+        return trigger;
+      }
+    }
+
+    return null;
   }
 
   @override
@@ -208,7 +256,24 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
                 ),
               ],
               const SizedBox(height: 16),
-              const _ReminderPlaceholder(),
+              _ReminderSection(
+                enabled: _timeReminderEnabled,
+                time: _reminderTime,
+                weekdays: _reminderWeekdays,
+                onEnabledChanged: (value) {
+                  setState(() => _timeReminderEnabled = value);
+                },
+                onPickTime: _pickReminderTime,
+                onWeekdayToggled: (weekday) {
+                  setState(() {
+                    if (_reminderWeekdays.contains(weekday)) {
+                      _reminderWeekdays.remove(weekday);
+                    } else {
+                      _reminderWeekdays.add(weekday);
+                    }
+                  });
+                },
+              ),
               const SizedBox(height: 24),
             ],
           ),
@@ -228,8 +293,22 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
   }
 }
 
-class _ReminderPlaceholder extends StatelessWidget {
-  const _ReminderPlaceholder();
+class _ReminderSection extends StatelessWidget {
+  const _ReminderSection({
+    required this.enabled,
+    required this.time,
+    required this.weekdays,
+    required this.onEnabledChanged,
+    required this.onPickTime,
+    required this.onWeekdayToggled,
+  });
+
+  final bool enabled;
+  final TimeOfDay time;
+  final Set<int> weekdays;
+  final ValueChanged<bool> onEnabledChanged;
+  final VoidCallback onPickTime;
+  final ValueChanged<int> onWeekdayToggled;
 
   @override
   Widget build(BuildContext context) {
@@ -244,32 +323,93 @@ class _ReminderPlaceholder extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.notifications_none, color: colorScheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.notifications_none, color: colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.reminderSectionTitle,
+                        style: textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.reminderSectionMessage,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: enabled,
+              title: Text(l10n.timeReminderToggle),
+              onChanged: onEnabledChanged,
+            ),
+            if (enabled) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: onPickTime,
+                icon: const Icon(Icons.schedule),
+                label: Text(l10n.timeReminderPickTime(time.format(context))),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.timeReminderWeekdaysLabel,
+                style: textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Text(
-                    l10n.reminderSectionTitle,
-                    style: textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.reminderManualOnlyMessage,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  for (final weekday in _weekdays)
+                    FilterChip(
+                      label: Text(_weekdayLabel(l10n, weekday)),
+                      selected: weekdays.contains(weekday),
+                      onSelected: (_) => onWeekdayToggled(weekday),
                     ),
-                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: 8),
+              Text(
+                weekdays.isEmpty
+                    ? l10n.timeReminderEveryDay
+                    : l10n.timeReminderSelectedDays,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  static const _weekdays = [1, 2, 3, 4, 5, 6, 7];
+
+  String _weekdayLabel(AppLocalizations l10n, int weekday) {
+    return switch (weekday) {
+      1 => l10n.weekdayMondayShort,
+      2 => l10n.weekdayTuesdayShort,
+      3 => l10n.weekdayWednesdayShort,
+      4 => l10n.weekdayThursdayShort,
+      5 => l10n.weekdayFridayShort,
+      6 => l10n.weekdaySaturdayShort,
+      7 => l10n.weekdaySundayShort,
+      _ => '',
+    };
   }
 }

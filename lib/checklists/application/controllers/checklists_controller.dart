@@ -24,6 +24,7 @@ class ChecklistsController extends _$ChecklistsController {
     required String title,
     required String rawItemsText,
     ResetPolicy resetPolicy = const ResetPolicy.manual(),
+    List<ReminderTrigger> reminderTriggers = const [],
   }) async {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final parser = ref.read(checklistItemParserProvider);
@@ -43,6 +44,7 @@ class ChecklistsController extends _$ChecklistsController {
       rawItemsText: rawItemsText,
       items: parsedItems,
       resetPolicy: resetPolicy,
+      reminderTriggers: reminderTriggers,
       createdAt: now,
       updatedAt: now,
     );
@@ -64,6 +66,7 @@ class ChecklistsController extends _$ChecklistsController {
     required String title,
     required String rawItemsText,
     required ResetPolicy resetPolicy,
+    required List<ReminderTrigger> reminderTriggers,
   }) async {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final checklist = await repository.read(checklistId);
@@ -90,6 +93,7 @@ class ChecklistsController extends _$ChecklistsController {
           parsedItems: parsedItems,
         ),
         resetPolicy: resetPolicy,
+        reminderTriggers: reminderTriggers,
         updatedAt: DateTime.now(),
       ),
     );

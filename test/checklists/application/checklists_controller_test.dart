@@ -88,6 +88,7 @@ void main() {
               title: 'Empty',
               rawItemsText: ' \n\n ',
               resetPolicy: const ResetPolicy.daily(),
+              reminderTriggers: const [],
             );
 
         final checklist = repository.savedChecklists.single;
@@ -135,6 +136,7 @@ void main() {
               title: 'Too large',
               rawItemsText: _oversizedRawItemsText(),
               resetPolicy: const ResetPolicy.daily(),
+              reminderTriggers: const [],
             );
 
         final checklist = repository.savedChecklists.single;
