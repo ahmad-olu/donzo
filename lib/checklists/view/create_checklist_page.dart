@@ -146,9 +146,14 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
-                  final items = ref
-                      .read(checklistItemParserProvider)
-                      .parse(value ?? '');
+                  final parser = ref.read(checklistItemParserProvider);
+                  if (parser.exceedsMaxItemCount(value ?? '')) {
+                    return l10n.checklistItemsTooMany(
+                      ChecklistItemParser.maxItemCount,
+                    );
+                  }
+
+                  final items = parser.parse(value ?? '');
                   if (items.isEmpty) {
                     return l10n.checklistItemsRequired;
                   }

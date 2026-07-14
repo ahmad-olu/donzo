@@ -48,6 +48,15 @@
     "@checklistItemsRequired": {
         "description": "Mensaje de validación cuando no hay elementos."
     },
+    "checklistItemsTooMany": "Mantén las listas en {maxItemCount} elementos o menos.",
+    "@checklistItemsTooMany": {
+        "description": "Validación cuando el texto pegado tiene demasiadas líneas no vacías.",
+        "placeholders": {
+            "maxItemCount": {
+                "type": "int"
+            }
+        }
+    },
     "checklistItemCheckedState": "marcado",
     "@checklistItemCheckedState": {
         "description": "Estado para lector de pantalla de un elemento completado."

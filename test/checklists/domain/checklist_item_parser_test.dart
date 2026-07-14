@@ -37,5 +37,16 @@ void main() {
       expect(items[0].text, equals(items[1].text));
       expect(items[0].id, isNot(equals(items[1].id)));
     });
+
+    test('counts non-empty pasted lines for large checklist validation', () {
+      final parser = ChecklistItemParser(idFactory: () => 'item-id');
+      final rawText = List.generate(
+        ChecklistItemParser.maxItemCount + 1,
+        (index) => 'Item $index',
+      ).join('\n');
+
+      expect(parser.countItems(rawText), ChecklistItemParser.maxItemCount + 1);
+      expect(parser.exceedsMaxItemCount(rawText), isTrue);
+    });
   });
 }

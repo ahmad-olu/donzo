@@ -27,6 +27,10 @@ class ChecklistsController extends _$ChecklistsController {
   }) async {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final parser = ref.read(checklistItemParserProvider);
+    if (parser.exceedsMaxItemCount(rawItemsText)) {
+      return;
+    }
+
     final parsedItems = parser.parse(rawItemsText);
     if (parsedItems.isEmpty) {
       return;
@@ -67,9 +71,12 @@ class ChecklistsController extends _$ChecklistsController {
       return;
     }
 
-    final parsedItems = ref
-        .read(checklistItemParserProvider)
-        .parse(rawItemsText);
+    final parser = ref.read(checklistItemParserProvider);
+    if (parser.exceedsMaxItemCount(rawItemsText)) {
+      return;
+    }
+
+    final parsedItems = parser.parse(rawItemsText);
     if (parsedItems.isEmpty) {
       return;
     }

@@ -48,6 +48,15 @@
     "@checklistItemsRequired": {
         "description": "Validation message shown when checklist items are empty."
     },
+    "checklistItemsTooMany": "Keep checklists to {maxItemCount} items or fewer.",
+    "@checklistItemsTooMany": {
+        "description": "Validation message shown when pasted checklist text has too many non-empty lines.",
+        "placeholders": {
+            "maxItemCount": {
+                "type": "int"
+            }
+        }
+    },
     "checklistItemCheckedState": "checked",
     "@checklistItemCheckedState": {
         "description": "Screen reader state for a completed checklist item."

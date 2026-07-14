@@ -71,6 +71,40 @@ void main() {
       expect(repository.savedChecklists.single.items, hasLength(3));
     });
 
+    testWidgets('validates very large pasted checklist text', (tester) async {
+      final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).first, 'Too large');
+      await tester.enterText(
+        find.byType(TextFormField).last,
+        _oversizedRawItemsText(),
+      );
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Keep checklists to 200 items or fewer.'),
+        findsOneWidget,
+      );
+      expect(repository.savedChecklists, isEmpty);
+    });
+
     testWidgets('saves selected reset policy', (tester) async {
       final repository = FakeChecklistRepository();
       final historyRepository = FakeHistoryRepository();
@@ -561,4 +595,11 @@ void main() {
       expect(checklist.items.first.isChecked, isTrue);
     });
   });
+}
+
+String _oversizedRawItemsText() {
+  return List.generate(
+    ChecklistItemParser.maxItemCount + 1,
+    (index) => 'Item $index',
+  ).join('\n');
 }
