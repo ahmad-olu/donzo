@@ -314,6 +314,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Pack bag history'), findsOneWidget);
+      expect(find.byKey(const ValueKey('historyTrend')), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('25%'), findsOneWidget);
 
