@@ -133,6 +133,13 @@ class _ChecklistCard extends ConsumerWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
+              const SizedBox(height: 4),
+              Text(
+                _resetPolicyLabel(l10n, checklist.resetPolicy),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 8),
               LinearProgressIndicator(value: progress),
             ],
@@ -140,6 +147,16 @@ class _ChecklistCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _resetPolicyLabel(AppLocalizations l10n, ResetPolicy policy) {
+    return switch (policy.type) {
+      ResetPolicyType.manual => l10n.resetPolicyManual,
+      ResetPolicyType.onClose => l10n.resetPolicyOnClose,
+      ResetPolicyType.daily => l10n.resetPolicyDaily,
+      ResetPolicyType.weekly => l10n.resetPolicyWeekly,
+      ResetPolicyType.custom => l10n.resetPolicyCustom,
+    };
   }
 }
 

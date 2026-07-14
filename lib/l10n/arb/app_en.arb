@@ -20,6 +20,10 @@
     "@createChecklistTitle": {
         "description": "Title for the create checklist screen."
     },
+    "editChecklistTitle": "Edit checklist",
+    "@editChecklistTitle": {
+        "description": "Title for the edit checklist screen."
+    },
     "checklistTitleLabel": "Title",
     "@checklistTitleLabel": {
         "description": "Label for the checklist title input."
@@ -44,9 +48,53 @@
     "@checklistItemsRequired": {
         "description": "Validation message shown when checklist items are empty."
     },
+    "resetPolicyLabel": "Reset policy",
+    "@resetPolicyLabel": {
+        "description": "Label for selecting when a checklist resets."
+    },
+    "resetPolicyManual": "Manual",
+    "@resetPolicyManual": {
+        "description": "Reset policy label for manual reset."
+    },
+    "resetPolicyOnClose": "On close",
+    "@resetPolicyOnClose": {
+        "description": "Reset policy label for resetting when leaving detail screen."
+    },
+    "resetPolicyDaily": "Daily",
+    "@resetPolicyDaily": {
+        "description": "Reset policy label for daily reset."
+    },
+    "resetPolicyWeekly": "Weekly",
+    "@resetPolicyWeekly": {
+        "description": "Reset policy label for weekly reset."
+    },
+    "resetPolicyCustom": "Custom",
+    "@resetPolicyCustom": {
+        "description": "Reset policy label for custom interval reset."
+    },
+    "customResetHoursLabel": "Reset every N hours",
+    "@customResetHoursLabel": {
+        "description": "Label for entering a custom reset interval in hours."
+    },
+    "customResetHoursHelper": "Use a whole number greater than 0.",
+    "@customResetHoursHelper": {
+        "description": "Helper text for the custom reset interval field."
+    },
+    "customResetHoursRequired": "Enter a valid number of hours.",
+    "@customResetHoursRequired": {
+        "description": "Validation message for an invalid custom reset interval."
+    },
     "saveChecklistAction": "Save checklist",
     "@saveChecklistAction": {
         "description": "Button text for saving a checklist."
+    },
+    "updateChecklistAction": "Update checklist",
+    "@updateChecklistAction": {
+        "description": "Button text for updating an existing checklist."
+    },
+    "editChecklistAction": "Edit checklist",
+    "@editChecklistAction": {
+        "description": "Tooltip and accessibility label for editing a checklist."
     },
     "deleteChecklistAction": "Delete checklist",
     "@deleteChecklistAction": {

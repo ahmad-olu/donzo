@@ -58,6 +58,39 @@ void main() {
       expect(repository.savedChecklists.single.items, hasLength(3));
     });
 
+    testWidgets('saves selected reset policy', (tester) async {
+      final repository = FakeChecklistRepository();
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).first, 'Morning');
+      await tester.enterText(find.byType(TextFormField).last, 'Water\nKeys');
+      await tester.tap(find.text('Manual').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Weekly').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.savedChecklists.single.resetPolicy.type,
+        ResetPolicyType.weekly,
+      );
+      expect(find.text('Weekly'), findsOneWidget);
+    });
+
     testWidgets('renders persisted checklist progress', (tester) async {
       final now = DateTime(2026, 7, 14);
       final repository = FakeChecklistRepository(
@@ -168,6 +201,59 @@ void main() {
 
       expect(repository.savedChecklists.single.completedCount, 0);
       expect(find.text('0/2 done'), findsOneWidget);
+    });
+
+    testWidgets('edits checklist using original raw text', (tester) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop\nCharger',
+            createdAt: now,
+            updatedAt: now,
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'Laptop', isChecked: true),
+              ChecklistItem(id: 'item-2', text: 'Charger'),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pack bag'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit checklist'), findsOneWidget);
+      expect(find.text('Laptop\nCharger'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).first, 'Travel bag');
+      await tester.enterText(
+        find.byType(TextFormField).last,
+        'Laptop\nCharger\nPassport',
+      );
+      await tester.tap(find.text('Update checklist'));
+      await tester.pumpAndSettle();
+
+      final checklist = repository.savedChecklists.single;
+      expect(checklist.title, 'Travel bag');
+      expect(checklist.rawItemsText, 'Laptop\nCharger\nPassport');
+      expect(checklist.items, hasLength(3));
+      expect(checklist.items.first.id, 'item-1');
+      expect(checklist.items.first.isChecked, isTrue);
     });
   });
 }

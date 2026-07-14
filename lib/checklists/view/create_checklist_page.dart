@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CreateChecklistPage extends ConsumerStatefulWidget {
-  const CreateChecklistPage({super.key});
+  const CreateChecklistPage({super.key, this.checklist});
+
+  final Checklist? checklist;
 
   @override
   ConsumerState<CreateChecklistPage> createState() =>
@@ -15,11 +17,32 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _itemsController = TextEditingController();
+  final _customResetHoursController = TextEditingController(text: '24');
+  ResetPolicyType _resetPolicyType = ResetPolicyType.manual;
+
+  bool get _isEditing => widget.checklist != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final checklist = widget.checklist;
+    if (checklist != null) {
+      _titleController.text = checklist.title;
+      _itemsController.text = checklist.rawItemsText;
+      _resetPolicyType = checklist.resetPolicy.type;
+      final interval = checklist.resetPolicy.interval;
+      if (interval != null) {
+        _customResetHoursController.text = interval.inHours.toString();
+      }
+    }
+  }
 
   @override
   void dispose() {
     _titleController.dispose();
     _itemsController.dispose();
+    _customResetHoursController.dispose();
     super.dispose();
   }
 
@@ -28,16 +51,38 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
       return;
     }
 
-    await ref
-        .read(checklistsControllerProvider.notifier)
-        .createChecklist(
-          title: _titleController.text,
-          rawItemsText: _itemsController.text,
-        );
+    final controller = ref.read(checklistsControllerProvider.notifier);
+    final checklist = widget.checklist;
+    if (checklist == null) {
+      await controller.createChecklist(
+        title: _titleController.text,
+        rawItemsText: _itemsController.text,
+        resetPolicy: _resetPolicy(),
+      );
+    } else {
+      await controller.updateChecklist(
+        checklistId: checklist.id,
+        title: _titleController.text,
+        rawItemsText: _itemsController.text,
+        resetPolicy: _resetPolicy(),
+      );
+    }
 
     if (mounted) {
       Navigator.of(context).pop();
     }
+  }
+
+  ResetPolicy _resetPolicy() {
+    return switch (_resetPolicyType) {
+      ResetPolicyType.manual => const ResetPolicy.manual(),
+      ResetPolicyType.onClose => const ResetPolicy.onClose(),
+      ResetPolicyType.daily => const ResetPolicy.daily(),
+      ResetPolicyType.weekly => const ResetPolicy.weekly(),
+      ResetPolicyType.custom => ResetPolicy.custom(
+        Duration(hours: int.parse(_customResetHoursController.text)),
+      ),
+    };
   }
 
   @override
@@ -46,7 +91,11 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
     final isSaving = ref.watch(checklistsControllerProvider).isLoading;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createChecklistTitle)),
+      appBar: AppBar(
+        title: Text(
+          _isEditing ? l10n.editChecklistTitle : l10n.createChecklistTitle,
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -93,15 +142,75 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
                   return null;
                 },
               ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<ResetPolicyType>(
+                initialValue: _resetPolicyType,
+                decoration: InputDecoration(
+                  labelText: l10n.resetPolicyLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  for (final type in ResetPolicyType.values)
+                    DropdownMenuItem(
+                      value: type,
+                      child: Text(_resetPolicyLabel(l10n, type)),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null) {
+                    return;
+                  }
+
+                  setState(() => _resetPolicyType = value);
+                },
+              ),
+              if (_resetPolicyType == ResetPolicyType.custom) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _customResetHoursController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.customResetHoursLabel,
+                    helperText: l10n.customResetHoursHelper,
+                    border: const OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    if (_resetPolicyType != ResetPolicyType.custom) {
+                      return null;
+                    }
+
+                    final hours = int.tryParse(value ?? '');
+                    if (hours == null || hours <= 0) {
+                      return l10n.customResetHoursRequired;
+                    }
+
+                    return null;
+                  },
+                ),
+              ],
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: isSaving ? null : _save,
-                child: Text(l10n.saveChecklistAction),
+                child: Text(
+                  _isEditing
+                      ? l10n.updateChecklistAction
+                      : l10n.saveChecklistAction,
+                ),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  String _resetPolicyLabel(AppLocalizations l10n, ResetPolicyType type) {
+    return switch (type) {
+      ResetPolicyType.manual => l10n.resetPolicyManual,
+      ResetPolicyType.onClose => l10n.resetPolicyOnClose,
+      ResetPolicyType.daily => l10n.resetPolicyDaily,
+      ResetPolicyType.weekly => l10n.resetPolicyWeekly,
+      ResetPolicyType.custom => l10n.resetPolicyCustom,
+    };
   }
 }

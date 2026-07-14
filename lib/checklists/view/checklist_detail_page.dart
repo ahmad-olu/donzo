@@ -61,7 +61,24 @@ class _ChecklistDetailView extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(checklist.title)),
+      appBar: AppBar(
+        title: Text(checklist.title),
+        actions: [
+          IconButton(
+            tooltip: l10n.editChecklistAction,
+            onPressed: () {
+              unawaited(
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CreateChecklistPage(checklist: checklist),
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

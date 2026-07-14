@@ -44,6 +44,37 @@ class ChecklistsController extends _$ChecklistsController {
     await future;
   }
 
+  Future<void> updateChecklist({
+    required String checklistId,
+    required String title,
+    required String rawItemsText,
+    required ResetPolicy resetPolicy,
+  }) async {
+    final repository = await ref.read(checklistRepositoryProvider.future);
+    final checklist = await repository.read(checklistId);
+    if (checklist == null) {
+      return;
+    }
+
+    final parsedItems = ref
+        .read(checklistItemParserProvider)
+        .parse(rawItemsText);
+    await repository.save(
+      checklist.copyWith(
+        title: title.trim(),
+        rawItemsText: rawItemsText,
+        items: _mergeExistingItemState(
+          existingItems: checklist.items,
+          parsedItems: parsedItems,
+        ),
+        resetPolicy: resetPolicy,
+        updatedAt: DateTime.now(),
+      ),
+    );
+    ref.invalidateSelf();
+    await future;
+  }
+
   Future<void> toggleItem({
     required String checklistId,
     required String itemId,
@@ -55,22 +86,15 @@ class ChecklistsController extends _$ChecklistsController {
       return;
     }
 
+    final updatedItems = [
+      for (final item in checklist.items)
+        if (item.id == itemId) item.copyWith(isChecked: isChecked) else item,
+    ];
     final updatedChecklist = checklist.copyWith(
-      items: [
-        for (final item in checklist.items)
-          if (item.id == itemId) item.copyWith(isChecked: isChecked) else item,
-      ],
+      items: updatedItems,
       updatedAt: DateTime.now(),
       lastCompletedAt: _lastCompletedAtFor(
-        checklist.copyWith(
-          items: [
-            for (final item in checklist.items)
-              if (item.id == itemId)
-                item.copyWith(isChecked: isChecked)
-              else
-                item,
-          ],
-        ),
+        checklist.copyWith(items: updatedItems),
       ),
     );
 
@@ -105,5 +129,39 @@ class ChecklistsController extends _$ChecklistsController {
     }
 
     return DateTime.now();
+  }
+
+  List<ChecklistItem> _mergeExistingItemState({
+    required List<ChecklistItem> existingItems,
+    required List<ChecklistItem> parsedItems,
+  }) {
+    final existingByText = <String, List<ChecklistItem>>{};
+    for (final item in existingItems) {
+      existingByText.putIfAbsent(item.text, () => []).add(item);
+    }
+
+    return [
+      for (final parsedItem in parsedItems)
+        _reuseMatchingItem(
+          parsedItem: parsedItem,
+          existingByText: existingByText,
+        ),
+    ];
+  }
+
+  ChecklistItem _reuseMatchingItem({
+    required ChecklistItem parsedItem,
+    required Map<String, List<ChecklistItem>> existingByText,
+  }) {
+    final matches = existingByText[parsedItem.text];
+    if (matches == null || matches.isEmpty) {
+      return parsedItem;
+    }
+
+    final existingItem = matches.removeAt(0);
+    return parsedItem.copyWith(
+      id: existingItem.id,
+      isChecked: existingItem.isChecked,
+    );
   }
 }

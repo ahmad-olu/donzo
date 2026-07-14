@@ -20,6 +20,10 @@
     "@createChecklistTitle": {
         "description": "Título de la pantalla para crear una lista."
     },
+    "editChecklistTitle": "Editar lista",
+    "@editChecklistTitle": {
+        "description": "Título de la pantalla para editar una lista."
+    },
     "checklistTitleLabel": "Título",
     "@checklistTitleLabel": {
         "description": "Etiqueta del campo de título de la lista."
@@ -44,9 +48,53 @@
     "@checklistItemsRequired": {
         "description": "Mensaje de validación cuando no hay elementos."
     },
+    "resetPolicyLabel": "Restablecimiento",
+    "@resetPolicyLabel": {
+        "description": "Etiqueta para seleccionar cuándo se restablece una lista."
+    },
+    "resetPolicyManual": "Manual",
+    "@resetPolicyManual": {
+        "description": "Etiqueta para restablecimiento manual."
+    },
+    "resetPolicyOnClose": "Al cerrar",
+    "@resetPolicyOnClose": {
+        "description": "Etiqueta para restablecer al salir de la pantalla de detalle."
+    },
+    "resetPolicyDaily": "Diario",
+    "@resetPolicyDaily": {
+        "description": "Etiqueta para restablecimiento diario."
+    },
+    "resetPolicyWeekly": "Semanal",
+    "@resetPolicyWeekly": {
+        "description": "Etiqueta para restablecimiento semanal."
+    },
+    "resetPolicyCustom": "Personalizado",
+    "@resetPolicyCustom": {
+        "description": "Etiqueta para restablecimiento con intervalo personalizado."
+    },
+    "customResetHoursLabel": "Restablecer cada N horas",
+    "@customResetHoursLabel": {
+        "description": "Etiqueta para ingresar un intervalo personalizado en horas."
+    },
+    "customResetHoursHelper": "Usa un número entero mayor que 0.",
+    "@customResetHoursHelper": {
+        "description": "Texto de ayuda para el intervalo personalizado."
+    },
+    "customResetHoursRequired": "Escribe un número de horas válido.",
+    "@customResetHoursRequired": {
+        "description": "Mensaje de validación para un intervalo personalizado inválido."
+    },
     "saveChecklistAction": "Guardar lista",
     "@saveChecklistAction": {
         "description": "Texto del botón para guardar una lista."
+    },
+    "updateChecklistAction": "Actualizar lista",
+    "@updateChecklistAction": {
+        "description": "Texto del botón para actualizar una lista existente."
+    },
+    "editChecklistAction": "Editar lista",
+    "@editChecklistAction": {
+        "description": "Etiqueta de accesibilidad para editar una lista."
     },
     "deleteChecklistAction": "Eliminar lista",
     "@deleteChecklistAction": {
