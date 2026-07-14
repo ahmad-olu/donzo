@@ -124,6 +124,52 @@ void main() {
       expect(find.text('1/2 done'), findsOneWidget);
     });
 
+    testWidgets('confirms before deleting checklist', (tester) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop',
+            createdAt: now,
+            updatedAt: now,
+            items: const [ChecklistItem(id: 'item-1', text: 'Laptop')],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete checklist?'), findsOneWidget);
+      expect(repository.savedChecklists, hasLength(1));
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists, hasLength(1));
+
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists, isEmpty);
+      expect(find.text('No checklists yet'), findsOneWidget);
+    });
+
     testWidgets('opens detail screen and toggles checklist item', (
       tester,
     ) async {
@@ -197,6 +243,47 @@ void main() {
       await tester.tap(find.text('Pack bag'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Reset now'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists.single.completedCount, 0);
+      expect(find.text('0/2 done'), findsOneWidget);
+    });
+
+    testWidgets('resets on close when reset policy is on close', (
+      tester,
+    ) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop\nCharger',
+            resetPolicy: const ResetPolicy.onClose(),
+            createdAt: now,
+            updatedAt: now,
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'Laptop', isChecked: true),
+              ChecklistItem(id: 'item-2', text: 'Charger', isChecked: true),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pack bag'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       expect(repository.savedChecklists.single.completedCount, 0);

@@ -100,6 +100,27 @@
     "@deleteChecklistAction": {
         "description": "Etiqueta de accesibilidad para eliminar una lista."
     },
+    "deleteChecklistConfirmTitle": "¿Eliminar lista?",
+    "@deleteChecklistConfirmTitle": {
+        "description": "Título para confirmar la eliminación de una lista."
+    },
+    "deleteChecklistConfirmMessage": "¿Eliminar \"{title}\"? Esto no se puede deshacer.",
+    "@deleteChecklistConfirmMessage": {
+        "description": "Mensaje de confirmación para eliminar una lista.",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "cancelAction": "Cancelar",
+    "@cancelAction": {
+        "description": "Texto del botón para cancelar un diálogo."
+    },
+    "deleteAction": "Eliminar",
+    "@deleteAction": {
+        "description": "Texto del botón para confirmar eliminación."
+    },
     "checklistProgress": "{completedCount}/{totalCount} listo",
     "@checklistProgress": {
         "description": "Texto de progreso para una tarjeta de lista.",

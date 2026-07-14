@@ -113,11 +113,7 @@ class _ChecklistCard extends ConsumerWidget {
                   IconButton(
                     tooltip: l10n.deleteChecklistAction,
                     onPressed: () {
-                      unawaited(
-                        ref
-                            .read(checklistsControllerProvider.notifier)
-                            .deleteChecklist(checklist.id),
-                      );
+                      unawaited(_confirmDelete(context, ref));
                     },
                     icon: const Icon(Icons.delete_outline),
                   ),
@@ -157,6 +153,35 @@ class _ChecklistCard extends ConsumerWidget {
       ResetPolicyType.weekly => l10n.resetPolicyWeekly,
       ResetPolicyType.custom => l10n.resetPolicyCustom,
     };
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(l10n.deleteChecklistConfirmTitle),
+          content: Text(l10n.deleteChecklistConfirmMessage(checklist.title)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancelAction),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.deleteAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed ?? false) {
+      await ref
+          .read(checklistsControllerProvider.notifier)
+          .deleteChecklist(checklist.id);
+    }
   }
 }
 

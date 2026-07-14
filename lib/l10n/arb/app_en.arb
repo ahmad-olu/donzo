@@ -100,6 +100,27 @@
     "@deleteChecklistAction": {
         "description": "Tooltip and accessibility label for deleting a checklist."
     },
+    "deleteChecklistConfirmTitle": "Delete checklist?",
+    "@deleteChecklistConfirmTitle": {
+        "description": "Title for confirming checklist deletion."
+    },
+    "deleteChecklistConfirmMessage": "Delete \"{title}\"? This cannot be undone.",
+    "@deleteChecklistConfirmMessage": {
+        "description": "Confirmation message for deleting a checklist.",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "cancelAction": "Cancel",
+    "@cancelAction": {
+        "description": "Button text for cancelling a dialog."
+    },
+    "deleteAction": "Delete",
+    "@deleteAction": {
+        "description": "Button text for confirming deletion."
+    },
     "checklistProgress": "{completedCount}/{totalCount} done",
     "@checklistProgress": {
         "description": "Progress text for a checklist card.",

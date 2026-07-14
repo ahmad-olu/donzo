@@ -49,91 +49,123 @@ class ChecklistDetailPage extends ConsumerWidget {
   }
 }
 
-class _ChecklistDetailView extends ConsumerWidget {
+class _ChecklistDetailView extends ConsumerStatefulWidget {
   const _ChecklistDetailView({required this.checklist});
 
   final Checklist checklist;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ChecklistDetailView> createState() =>
+      _ChecklistDetailViewState();
+}
+
+class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
+  bool _didApplyOnCloseReset = false;
+
+  Checklist get checklist => widget.checklist;
+
+  Future<void> _applyOnCloseResetIfNeeded() async {
+    if (_didApplyOnCloseReset) {
+      return;
+    }
+
+    if (checklist.resetPolicy.type != ResetPolicyType.onClose) {
+      return;
+    }
+
+    _didApplyOnCloseReset = true;
+    await ref
+        .read(checklistsControllerProvider.notifier)
+        .resetChecklist(checklist.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(checklist.title),
-        actions: [
-          IconButton(
-            tooltip: l10n.editChecklistAction,
-            onPressed: () {
-              unawaited(
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => CreateChecklistPage(checklist: checklist),
+    return PopScope(
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          unawaited(_applyOnCloseResetIfNeeded());
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(checklist.title),
+          actions: [
+            IconButton(
+              tooltip: l10n.editChecklistAction,
+              onPressed: () {
+                unawaited(
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CreateChecklistPage(checklist: checklist),
+                    ),
                   ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.edit_outlined),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-          children: [
-            Text(
-              l10n.checklistProgress(
-                checklist.completedCount,
-                checklist.totalCount,
-              ),
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+                );
+              },
+              icon: const Icon(Icons.edit_outlined),
             ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: checklist.completionPercentage),
-            const SizedBox(height: 16),
-            for (final item in checklist.items)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: item.isChecked,
-                title: Text(
-                  item.text,
-                  style: item.isChecked
-                      ? TextStyle(
-                          color: colorScheme.onSurfaceVariant,
-                          decoration: TextDecoration.lineThrough,
-                        )
-                      : null,
+          ],
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              Text(
+                l10n.checklistProgress(
+                  checklist.completedCount,
+                  checklist.totalCount,
                 ),
-                controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (value) {
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(value: checklist.completionPercentage),
+              const SizedBox(height: 16),
+              for (final item in checklist.items)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: item.isChecked,
+                  title: Text(
+                    item.text,
+                    style: item.isChecked
+                        ? TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            decoration: TextDecoration.lineThrough,
+                          )
+                        : null,
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: (value) {
+                    unawaited(
+                      ref
+                          .read(checklistsControllerProvider.notifier)
+                          .toggleItem(
+                            checklistId: checklist.id,
+                            itemId: item.id,
+                            isChecked: value ?? false,
+                          ),
+                    );
+                  },
+                ),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: () {
                   unawaited(
                     ref
                         .read(checklistsControllerProvider.notifier)
-                        .toggleItem(
-                          checklistId: checklist.id,
-                          itemId: item.id,
-                          isChecked: value ?? false,
-                        ),
+                        .resetChecklist(checklist.id),
                   );
                 },
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.resetNowAction),
               ),
-            const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: () {
-                unawaited(
-                  ref
-                      .read(checklistsControllerProvider.notifier)
-                      .resetChecklist(checklist.id),
-                );
-              },
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.resetNowAction),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
