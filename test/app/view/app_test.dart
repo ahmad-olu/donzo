@@ -97,5 +97,6 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
     required String body,
     required String payload,
     required DateTime scheduledAt,
+    required ReminderNotificationRepeat repeat,
   }) async {}
 }

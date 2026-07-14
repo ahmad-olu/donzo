@@ -1,5 +1,6 @@
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/history/history.dart';
+import 'package:donezo/reminders/reminders.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -50,13 +51,20 @@ class ChecklistsController extends _$ChecklistsController {
     );
 
     await repository.save(checklist);
+    await _rescheduleReminders(checklist: checklist);
     ref.invalidateSelf();
     await future;
   }
 
   Future<void> deleteChecklist(String id) async {
     final repository = await ref.read(checklistRepositoryProvider.future);
+    final checklist = await repository.read(id);
     await repository.delete(id);
+    if (checklist != null && checklist.reminderTriggers.isNotEmpty) {
+      await ref
+          .read(reminderNotificationServiceProvider)
+          .cancelChecklistReminders(id);
+    }
     ref.invalidateSelf();
     await future;
   }
@@ -84,18 +92,21 @@ class ChecklistsController extends _$ChecklistsController {
       return;
     }
 
-    await repository.save(
-      checklist.copyWith(
-        title: title.trim(),
-        rawItemsText: rawItemsText,
-        items: _mergeExistingItemState(
-          existingItems: checklist.items,
-          parsedItems: parsedItems,
-        ),
-        resetPolicy: resetPolicy,
-        reminderTriggers: reminderTriggers,
-        updatedAt: DateTime.now(),
+    final updatedChecklist = checklist.copyWith(
+      title: title.trim(),
+      rawItemsText: rawItemsText,
+      items: _mergeExistingItemState(
+        existingItems: checklist.items,
+        parsedItems: parsedItems,
       ),
+      resetPolicy: resetPolicy,
+      reminderTriggers: reminderTriggers,
+      updatedAt: DateTime.now(),
+    );
+    await repository.save(updatedChecklist);
+    await _rescheduleReminders(
+      previousChecklist: checklist,
+      checklist: updatedChecklist,
     );
     ref.invalidateSelf();
     await future;
@@ -226,5 +237,29 @@ class ChecklistsController extends _$ChecklistsController {
         completionPercentage: checklist.completionPercentage,
       ),
     );
+  }
+
+  Future<void> _rescheduleReminders({
+    required Checklist checklist,
+    Checklist? previousChecklist,
+  }) async {
+    final hadReminders =
+        previousChecklist?.reminderTriggers.isNotEmpty ?? false;
+    final hasReminders = checklist.reminderTriggers.isNotEmpty;
+    if (!hadReminders && !hasReminders) {
+      return;
+    }
+
+    final reminderService = ref.read(reminderNotificationServiceProvider);
+    if (hadReminders) {
+      await reminderService.cancelChecklistReminders(checklist.id);
+    }
+    if (hasReminders) {
+      await reminderService.scheduleChecklistTimeReminders(
+        checklistId: checklist.id,
+        checklistTitle: checklist.title,
+        triggers: checklist.reminderTriggers,
+      );
+    }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/reminders/reminders.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,10 @@ void main() {
         expect(
           client.scheduledRequests.single.payload,
           'checklist:checklist-id',
+        );
+        expect(
+          client.scheduledRequests.single.repeat,
+          ReminderNotificationRepeat.none,
         );
       },
     );
@@ -78,6 +83,123 @@ void main() {
       await service.cancelReminder(7);
 
       expect(client.cancelledIds, [7]);
+    });
+
+    test(
+      'schedules daily checklist reminders at the next local time',
+      () async {
+        final client = _FakeReminderNotificationClient();
+        final service = ReminderNotificationService(client);
+
+        final scheduled = await service.scheduleChecklistTimeReminders(
+          checklistId: 'checklist-id',
+          checklistTitle: 'Pack bag',
+          triggers: [
+            ReminderTrigger.time(hour: 9, minute: 30),
+          ],
+          now: DateTime(2026, 7, 14, 8),
+        );
+
+        expect(scheduled, isTrue);
+        expect(client.permissionRequestCount, 1);
+        expect(client.scheduledRequests, hasLength(1));
+        expect(
+          client.scheduledRequests.single.id,
+          ReminderNotificationService.notificationIdForChecklistReminder(
+            'checklist-id',
+            0,
+          ),
+        );
+        expect(
+          client.scheduledRequests.single.scheduledAt,
+          DateTime(2026, 7, 14, 9, 30),
+        );
+        expect(
+          client.scheduledRequests.single.repeat,
+          ReminderNotificationRepeat.daily,
+        );
+      },
+    );
+
+    test(
+      'moves daily checklist reminders to tomorrow after the time passes',
+      () async {
+        final client = _FakeReminderNotificationClient();
+        final service = ReminderNotificationService(client);
+
+        await service.scheduleChecklistTimeReminders(
+          checklistId: 'checklist-id',
+          checklistTitle: 'Pack bag',
+          triggers: [
+            ReminderTrigger.time(hour: 9, minute: 30),
+          ],
+          now: DateTime(2026, 7, 14, 10),
+        );
+
+        expect(
+          client.scheduledRequests.single.scheduledAt,
+          DateTime(2026, 7, 15, 9, 30),
+        );
+      },
+    );
+
+    test('schedules selected weekdays as weekly checklist reminders', () async {
+      final client = _FakeReminderNotificationClient();
+      final service = ReminderNotificationService(client);
+
+      await service.scheduleChecklistTimeReminders(
+        checklistId: 'checklist-id',
+        checklistTitle: 'Pack bag',
+        triggers: [
+          ReminderTrigger.time(
+            hour: 9,
+            minute: 30,
+            weekdays: const [DateTime.monday, DateTime.wednesday],
+          ),
+        ],
+        now: DateTime(2026, 7, 14, 10),
+      );
+
+      expect(client.scheduledRequests, hasLength(2));
+      expect(
+        client.scheduledRequests.map((request) => request.scheduledAt),
+        [
+          DateTime(2026, 7, 20, 9, 30),
+          DateTime(2026, 7, 15, 9, 30),
+        ],
+      );
+      expect(
+        client.scheduledRequests.map((request) => request.repeat),
+        everyElement(ReminderNotificationRepeat.weekly),
+      );
+    });
+
+    test('cancels existing checklist slots before rescheduling', () async {
+      final client = _FakeReminderNotificationClient();
+      final service = ReminderNotificationService(client);
+
+      await service.scheduleChecklistTimeReminders(
+        checklistId: 'checklist-id',
+        checklistTitle: 'Pack bag',
+        triggers: [
+          ReminderTrigger.time(hour: 9, minute: 30),
+        ],
+        now: DateTime(2026, 7, 14, 8),
+      );
+
+      expect(
+        client.cancelledIds.take(2),
+        [
+          ReminderNotificationService.notificationIdForChecklistReminder(
+            'checklist-id',
+            0,
+          ),
+          ReminderNotificationService.notificationIdForChecklistReminder(
+            'checklist-id',
+            1,
+          ),
+        ],
+      );
     });
 
     test('parses checklist IDs from notification payloads', () {
@@ -128,6 +250,7 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
     required String body,
     required String payload,
     required DateTime scheduledAt,
+    required ReminderNotificationRepeat repeat,
   }) async {
     scheduledRequests.add(
       ReminderNotificationRequest(
@@ -136,6 +259,7 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
         body: body,
         payload: payload,
         scheduledAt: scheduledAt,
+        repeat: repeat,
       ),
     );
   }
