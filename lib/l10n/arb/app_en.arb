@@ -148,5 +148,25 @@
     "checklistNotFound": "Checklist not found.",
     "@checklistNotFound": {
         "description": "Message shown when a checklist detail route cannot find its checklist."
+    },
+    "historySummaryEmpty": "No completion history yet.",
+    "@historySummaryEmpty": {
+        "description": "History summary shown before any completion sessions exist."
+    },
+    "historySummary": "{sessionCount, plural, =1{Completed 1 time. Latest: {latestPercentage}%} other{Completed {sessionCount} times. Latest: {latestPercentage}%}}",
+    "@historySummary": {
+        "description": "Compact checklist history summary.",
+        "placeholders": {
+            "sessionCount": {
+                "type": "int"
+            },
+            "latestPercentage": {
+                "type": "int"
+            }
+        }
+    },
+    "historySummaryError": "Could not load history.",
+    "@historySummaryError": {
+        "description": "History summary error text."
     }
 }

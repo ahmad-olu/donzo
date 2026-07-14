@@ -1,4 +1,5 @@
 import 'package:donezo/checklists/checklists.dart';
+import 'package:donezo/history/history.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -115,13 +116,15 @@ class ChecklistsController extends _$ChecklistsController {
       return;
     }
 
+    final now = DateTime.now();
+    await _logCompletionSession(checklist: checklist, completedAt: now);
     await repository.save(
       checklist.copyWith(
         items: [
           for (final item in checklist.items) item.copyWith(isChecked: false),
         ],
-        updatedAt: DateTime.now(),
-        lastResetAt: DateTime.now(),
+        updatedAt: now,
+        lastResetAt: now,
       ),
     );
     ref.invalidateSelf();
@@ -181,11 +184,27 @@ class ChecklistsController extends _$ChecklistsController {
     for (final checklist in checklists) {
       final updatedChecklist = scheduler.applyIfDue(checklist, now);
       if (updatedChecklist != checklist) {
+        await _logCompletionSession(checklist: checklist, completedAt: now);
         await repository.save(updatedChecklist);
       }
       updatedChecklists.add(updatedChecklist);
     }
 
     return updatedChecklists;
+  }
+
+  Future<void> _logCompletionSession({
+    required Checklist checklist,
+    required DateTime completedAt,
+  }) async {
+    final historyRepository = await ref.read(historyRepositoryProvider.future);
+    await historyRepository.save(
+      CompletionSession(
+        id: const Uuid().v4(),
+        checklistId: checklist.id,
+        completedAt: completedAt,
+        completionPercentage: checklist.completionPercentage,
+      ),
+    );
   }
 }

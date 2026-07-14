@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:donezo/checklists/checklists.dart';
+import 'package:donezo/history/history.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -164,10 +165,44 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.resetNowAction),
               ),
+              const SizedBox(height: 24),
+              _HistorySummary(checklistId: checklist.id),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HistorySummary extends ConsumerWidget {
+  const _HistorySummary({required this.checklistId});
+
+  final String checklistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final sessions = ref.watch(recentCompletionSessionsProvider(checklistId));
+
+    return sessions.when(
+      data: (items) {
+        if (items.isEmpty) {
+          return Text(l10n.historySummaryEmpty);
+        }
+
+        return Text(
+          l10n.historySummary(
+            items.length,
+            (items.first.completionPercentage * 100).round(),
+          ),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        );
+      },
+      error: (error, stackTrace) => Text(l10n.historySummaryError),
+      loading: () => const SizedBox.shrink(),
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'package:donezo/checklists/checklists.dart';
+import 'package:donezo/history/history.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_checklist_repository.dart';
+import '../../helpers/fake_history_repository.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -128,6 +130,7 @@ void main() {
       tester,
     ) async {
       final now = DateTime.now();
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -151,6 +154,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -159,6 +163,7 @@ void main() {
 
       expect(repository.savedChecklists.single.completedCount, 0);
       expect(repository.savedChecklists.single.lastResetAt, isNotNull);
+      expect(historyRepository.savedSessions.single.completionPercentage, 1);
       expect(find.text('0/2 done'), findsOneWidget);
     });
 
@@ -212,6 +217,7 @@ void main() {
       tester,
     ) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -233,6 +239,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -241,6 +248,8 @@ void main() {
 
       await tester.tap(find.text('Pack bag'));
       await tester.pumpAndSettle();
+
+      expect(find.text('No completion history yet.'), findsOneWidget);
 
       await tester.tap(find.text('Laptop'));
       await tester.pumpAndSettle();
@@ -251,6 +260,15 @@ void main() {
 
     testWidgets('resets checked items from detail screen', (tester) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
+      await historyRepository.save(
+        CompletionSession(
+          id: 'session-id',
+          checklistId: 'checklist-id',
+          completedAt: now,
+          completionPercentage: 0.5,
+        ),
+      );
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -272,6 +290,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -280,10 +299,15 @@ void main() {
 
       await tester.tap(find.text('Pack bag'));
       await tester.pumpAndSettle();
+
+      expect(find.text('Completed 1 time. Latest: 50%'), findsOneWidget);
+
       await tester.tap(find.text('Reset now'));
       await tester.pumpAndSettle();
 
       expect(repository.savedChecklists.single.completedCount, 0);
+      expect(historyRepository.savedSessions, hasLength(2));
+      expect(historyRepository.savedSessions.last.completionPercentage, 1);
       expect(find.text('0/2 done'), findsOneWidget);
     });
 
@@ -291,6 +315,7 @@ void main() {
       tester,
     ) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -313,6 +338,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -325,11 +351,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.savedChecklists.single.completedCount, 0);
+      expect(historyRepository.savedSessions.single.completionPercentage, 1);
       expect(find.text('0/2 done'), findsOneWidget);
     });
 
     testWidgets('edits checklist using original raw text', (tester) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -351,6 +379,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),

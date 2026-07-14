@@ -34,7 +34,7 @@ final class ChecklistsControllerProvider
 }
 
 String _$checklistsControllerHash() =>
-    r'9e012d1587b4a5592fd9155fa73adeed019f4eea';
+    r'56bda8449afced98dbb203451fce1fc698351891';
 
 abstract class _$ChecklistsController extends $AsyncNotifier<List<Checklist>> {
   FutureOr<List<Checklist>> build();

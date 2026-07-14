@@ -1,0 +1,51 @@
+import 'package:donezo/history/data/data.dart';
+import 'package:donezo/history/domain/domain.dart';
+import 'package:hive_ce/hive.dart';
+
+abstract interface class HistoryLocalDataSource {
+  Future<void> write(CompletionSession session);
+
+  Future<List<CompletionSession>> readByChecklistId(String checklistId);
+
+  Future<List<CompletionSession>> readRecent({
+    required String checklistId,
+    required int limit,
+  });
+}
+
+class HiveHistoryLocalDataSource implements HistoryLocalDataSource {
+  HiveHistoryLocalDataSource(this._box);
+
+  static const boxName = 'completion_sessions';
+
+  final Box<Map<dynamic, dynamic>> _box;
+
+  static Future<HiveHistoryLocalDataSource> open() async {
+    final box = await Hive.openBox<Map<dynamic, dynamic>>(boxName);
+    return HiveHistoryLocalDataSource(box);
+  }
+
+  @override
+  Future<void> write(CompletionSession session) async {
+    await _box.put(session.id, CompletionSessionRecordMapper.toMap(session));
+  }
+
+  @override
+  Future<List<CompletionSession>> readByChecklistId(String checklistId) async {
+    final sessions =
+        _box.values
+            .map(CompletionSessionRecordMapper.fromHiveMap)
+            .where((session) => session.checklistId == checklistId)
+            .toList()
+          ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return sessions;
+  }
+
+  @override
+  Future<List<CompletionSession>> readRecent({
+    required String checklistId,
+    required int limit,
+  }) async {
+    return (await readByChecklistId(checklistId)).take(limit).toList();
+  }
+}

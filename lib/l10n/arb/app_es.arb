@@ -148,5 +148,25 @@
     "checklistNotFound": "Lista no encontrada.",
     "@checklistNotFound": {
         "description": "Mensaje mostrado cuando no se encuentra una lista."
+    },
+    "historySummaryEmpty": "Aún no hay historial.",
+    "@historySummaryEmpty": {
+        "description": "Resumen de historial antes de que existan sesiones."
+    },
+    "historySummary": "{sessionCount, plural, =1{Completada 1 vez. Última: {latestPercentage}%} other{Completada {sessionCount} veces. Última: {latestPercentage}%}}",
+    "@historySummary": {
+        "description": "Resumen compacto del historial de una lista.",
+        "placeholders": {
+            "sessionCount": {
+                "type": "int"
+            },
+            "latestPercentage": {
+                "type": "int"
+            }
+        }
+    },
+    "historySummaryError": "No se pudo cargar el historial.",
+    "@historySummaryError": {
+        "description": "Texto de error del resumen de historial."
     }
 }
