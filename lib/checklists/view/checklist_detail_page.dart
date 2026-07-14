@@ -97,6 +97,22 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
           title: Text(checklist.title),
           actions: [
             IconButton(
+              tooltip: l10n.historyAction,
+              onPressed: () {
+                unawaited(
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ChecklistHistoryPage(
+                        checklistId: checklist.id,
+                        checklistTitle: checklist.title,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.history),
+            ),
+            IconButton(
               tooltip: l10n.editChecklistAction,
               onPressed: () {
                 unawaited(
@@ -183,22 +199,33 @@ class _HistorySummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final sessions = ref.watch(recentCompletionSessionsProvider(checklistId));
+    final recentSessions = ref.watch(
+      recentCompletionSessionsProvider(checklistId),
+    );
+    final monthlySessions = ref.watch(
+      currentMonthCompletionSessionsProvider(checklistId),
+    );
 
-    return sessions.when(
-      data: (items) {
-        if (items.isEmpty) {
+    return recentSessions.when(
+      data: (recentItems) {
+        if (recentItems.isEmpty) {
           return Text(l10n.historySummaryEmpty);
         }
 
-        return Text(
-          l10n.historySummary(
-            items.length,
-            (items.first.completionPercentage * 100).round(),
-          ),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+        return monthlySessions.when(
+          data: (monthItems) {
+            return Text(
+              l10n.historySummary(
+                monthItems.length,
+                (recentItems.first.completionPercentage * 100).round(),
+              ),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            );
+          },
+          error: (error, stackTrace) => Text(l10n.historySummaryError),
+          loading: () => const SizedBox.shrink(),
         );
       },
       error: (error, stackTrace) => Text(l10n.historySummaryError),

@@ -16,6 +16,21 @@ class FakeHistoryRepository implements HistoryRepository {
   }
 
   @override
+  Future<List<CompletionSession>> readInRange({
+    required String checklistId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    return (await readByChecklistId(checklistId))
+        .where(
+          (session) =>
+              !session.completedAt.isBefore(start) &&
+              session.completedAt.isBefore(end),
+        )
+        .toList();
+  }
+
+  @override
   Future<List<CompletionSession>> readRecent({
     required String checklistId,
     required int limit,

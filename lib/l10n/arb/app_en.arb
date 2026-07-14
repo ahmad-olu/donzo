@@ -168,5 +168,35 @@
     "historySummaryError": "Could not load history.",
     "@historySummaryError": {
         "description": "History summary error text."
+    },
+    "historyAction": "View history",
+    "@historyAction": {
+        "description": "Tooltip and accessibility label for opening checklist history."
+    },
+    "historyTitle": "{title} history",
+    "@historyTitle": {
+        "description": "Title for the checklist history screen.",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "historyEmpty": "No completion history yet.",
+    "@historyEmpty": {
+        "description": "Empty state for the checklist history screen."
+    },
+    "historyPercentage": "{percentage}%",
+    "@historyPercentage": {
+        "description": "Completion percentage shown in the history list.",
+        "placeholders": {
+            "percentage": {
+                "type": "int"
+            }
+        }
+    },
+    "historyLoadError": "Could not load history.",
+    "@historyLoadError": {
+        "description": "Error text for the checklist history screen."
     }
 }

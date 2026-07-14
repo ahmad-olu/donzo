@@ -269,6 +269,14 @@ void main() {
           completionPercentage: 0.5,
         ),
       );
+      await historyRepository.save(
+        CompletionSession(
+          id: 'old-session-id',
+          checklistId: 'checklist-id',
+          completedAt: DateTime(2026, 6, 30),
+          completionPercentage: 0.25,
+        ),
+      );
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -302,11 +310,21 @@ void main() {
 
       expect(find.text('Completed 1 time. Latest: 50%'), findsOneWidget);
 
+      await tester.tap(find.byIcon(Icons.history));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pack bag history'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('25%'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Reset now'));
       await tester.pumpAndSettle();
 
       expect(repository.savedChecklists.single.completedCount, 0);
-      expect(historyRepository.savedSessions, hasLength(2));
+      expect(historyRepository.savedSessions, hasLength(3));
       expect(historyRepository.savedSessions.last.completionPercentage, 1);
       expect(find.text('0/2 done'), findsOneWidget);
     });

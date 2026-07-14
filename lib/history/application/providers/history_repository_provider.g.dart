@@ -170,3 +170,164 @@ final class RecentCompletionSessionsFamily extends $Family
   @override
   String toString() => r'recentCompletionSessionsProvider';
 }
+
+@ProviderFor(completionSessions)
+final completionSessionsProvider = CompletionSessionsFamily._();
+
+final class CompletionSessionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CompletionSession>>,
+          List<CompletionSession>,
+          FutureOr<List<CompletionSession>>
+        >
+    with
+        $FutureModifier<List<CompletionSession>>,
+        $FutureProvider<List<CompletionSession>> {
+  CompletionSessionsProvider._({
+    required CompletionSessionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'completionSessionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$completionSessionsHash();
+
+  @override
+  String toString() {
+    return r'completionSessionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<CompletionSession>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<CompletionSession>> create(Ref ref) {
+    final argument = this.argument as String;
+    return completionSessions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CompletionSessionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$completionSessionsHash() =>
+    r'ede7bdf0f45528349e22aa6e1c146ecbf0a31506';
+
+final class CompletionSessionsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<CompletionSession>>, String> {
+  CompletionSessionsFamily._()
+    : super(
+        retry: null,
+        name: r'completionSessionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CompletionSessionsProvider call(String checklistId) =>
+      CompletionSessionsProvider._(argument: checklistId, from: this);
+
+  @override
+  String toString() => r'completionSessionsProvider';
+}
+
+@ProviderFor(currentMonthCompletionSessions)
+final currentMonthCompletionSessionsProvider =
+    CurrentMonthCompletionSessionsFamily._();
+
+final class CurrentMonthCompletionSessionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CompletionSession>>,
+          List<CompletionSession>,
+          FutureOr<List<CompletionSession>>
+        >
+    with
+        $FutureModifier<List<CompletionSession>>,
+        $FutureProvider<List<CompletionSession>> {
+  CurrentMonthCompletionSessionsProvider._({
+    required CurrentMonthCompletionSessionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'currentMonthCompletionSessionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentMonthCompletionSessionsHash();
+
+  @override
+  String toString() {
+    return r'currentMonthCompletionSessionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<CompletionSession>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<CompletionSession>> create(Ref ref) {
+    final argument = this.argument as String;
+    return currentMonthCompletionSessions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CurrentMonthCompletionSessionsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$currentMonthCompletionSessionsHash() =>
+    r'835e01420bd9d0b8e170f65adae628e024ff5b49';
+
+final class CurrentMonthCompletionSessionsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<CompletionSession>>, String> {
+  CurrentMonthCompletionSessionsFamily._()
+    : super(
+        retry: null,
+        name: r'currentMonthCompletionSessionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CurrentMonthCompletionSessionsProvider call(String checklistId) =>
+      CurrentMonthCompletionSessionsProvider._(
+        argument: checklistId,
+        from: this,
+      );
+
+  @override
+  String toString() => r'currentMonthCompletionSessionsProvider';
+}

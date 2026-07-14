@@ -7,6 +7,12 @@ abstract interface class HistoryLocalDataSource {
 
   Future<List<CompletionSession>> readByChecklistId(String checklistId);
 
+  Future<List<CompletionSession>> readInRange({
+    required String checklistId,
+    required DateTime start,
+    required DateTime end,
+  });
+
   Future<List<CompletionSession>> readRecent({
     required String checklistId,
     required int limit,
@@ -47,5 +53,20 @@ class HiveHistoryLocalDataSource implements HistoryLocalDataSource {
     required int limit,
   }) async {
     return (await readByChecklistId(checklistId)).take(limit).toList();
+  }
+
+  @override
+  Future<List<CompletionSession>> readInRange({
+    required String checklistId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    return (await readByChecklistId(checklistId))
+        .where(
+          (session) =>
+              !session.completedAt.isBefore(start) &&
+              session.completedAt.isBefore(end),
+        )
+        .toList();
   }
 }

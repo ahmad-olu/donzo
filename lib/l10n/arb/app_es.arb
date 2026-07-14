@@ -168,5 +168,35 @@
     "historySummaryError": "No se pudo cargar el historial.",
     "@historySummaryError": {
         "description": "Texto de error del resumen de historial."
+    },
+    "historyAction": "Ver historial",
+    "@historyAction": {
+        "description": "Etiqueta de accesibilidad para abrir el historial de una lista."
+    },
+    "historyTitle": "Historial de {title}",
+    "@historyTitle": {
+        "description": "Título de la pantalla de historial de una lista.",
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "historyEmpty": "Aún no hay historial.",
+    "@historyEmpty": {
+        "description": "Estado vacío de la pantalla de historial."
+    },
+    "historyPercentage": "{percentage}%",
+    "@historyPercentage": {
+        "description": "Porcentaje mostrado en la lista de historial.",
+        "placeholders": {
+            "percentage": {
+                "type": "int"
+            }
+        }
+    },
+    "historyLoadError": "No se pudo cargar el historial.",
+    "@historyLoadError": {
+        "description": "Texto de error de la pantalla de historial."
     }
 }

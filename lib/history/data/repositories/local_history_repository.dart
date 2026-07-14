@@ -12,6 +12,19 @@ class LocalHistoryRepository implements HistoryRepository {
   }
 
   @override
+  Future<List<CompletionSession>> readInRange({
+    required String checklistId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return _localDataSource.readInRange(
+      checklistId: checklistId,
+      start: start,
+      end: end,
+    );
+  }
+
+  @override
   Future<List<CompletionSession>> readRecent({
     required String checklistId,
     required int limit,
