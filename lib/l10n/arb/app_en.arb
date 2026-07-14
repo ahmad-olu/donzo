@@ -1,7 +1,19 @@
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
+    "appTitle": "Donezo",
+    "@appTitle": {
+        "description": "The application title."
+    },
+    "createChecklistAction": "Create checklist",
+    "@createChecklistAction": {
+        "description": "Tooltip and accessibility label for creating a checklist."
+    },
+    "emptyChecklistTitle": "No checklists yet",
+    "@emptyChecklistTitle": {
+        "description": "Title shown on the home screen when no checklists exist."
+    },
+    "emptyChecklistMessage": "Create one by pasting items one per line.",
+    "@emptyChecklistMessage": {
+        "description": "Short empty-state message explaining how checklists are created."
     }
 }

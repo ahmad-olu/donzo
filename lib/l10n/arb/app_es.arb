@@ -1,7 +1,19 @@
 {
     "@@locale": "es",
-    "counterAppBarTitle": "Contador",
-    "@counterAppBarTitle": {
-        "description": "Texto mostrado en la AppBar de la página del contador"
+    "appTitle": "Donezo",
+    "@appTitle": {
+        "description": "El título de la aplicación."
+    },
+    "createChecklistAction": "Crear lista",
+    "@createChecklistAction": {
+        "description": "Etiqueta de accesibilidad para crear una lista."
+    },
+    "emptyChecklistTitle": "Aún no hay listas",
+    "@emptyChecklistTitle": {
+        "description": "Título mostrado en la pantalla inicial cuando no hay listas."
+    },
+    "emptyChecklistMessage": "Crea una pegando elementos, uno por línea.",
+    "@emptyChecklistMessage": {
+        "description": "Mensaje breve que explica cómo se crean las listas."
     }
 }
