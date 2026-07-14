@@ -52,6 +52,15 @@ void main() {
         find.byType(TextFormField).last,
         'Keys\nWallet\nPhone',
       );
+      await tester.drag(
+        find.byKey(const ValueKey('createChecklistFormList')),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reminders'), findsOneWidget);
+      expect(find.textContaining('Manual for now'), findsOneWidget);
+
       await tester.tap(find.text('Save checklist'));
       await tester.pumpAndSettle();
 

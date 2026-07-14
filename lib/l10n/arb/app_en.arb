@@ -84,6 +84,14 @@
     "@customResetHoursRequired": {
         "description": "Validation message for an invalid custom reset interval."
     },
+    "reminderSectionTitle": "Reminders",
+    "@reminderSectionTitle": {
+        "description": "Title for the reminder setup section."
+    },
+    "reminderManualOnlyMessage": "Manual for now. Time and location reminders will be added here.",
+    "@reminderManualOnlyMessage": {
+        "description": "Placeholder message for reminder setup before reminder scheduling is implemented."
+    },
     "saveChecklistAction": "Save checklist",
     "@saveChecklistAction": {
         "description": "Button text for saving a checklist."

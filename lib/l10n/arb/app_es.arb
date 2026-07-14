@@ -84,6 +84,14 @@
     "@customResetHoursRequired": {
         "description": "Mensaje de validación para un intervalo personalizado inválido."
     },
+    "reminderSectionTitle": "Recordatorios",
+    "@reminderSectionTitle": {
+        "description": "Título de la sección de recordatorios."
+    },
+    "reminderManualOnlyMessage": "Manual por ahora. Los recordatorios por hora y ubicación se agregarán aquí.",
+    "@reminderManualOnlyMessage": {
+        "description": "Mensaje provisional antes de implementar la programación de recordatorios."
+    },
     "saveChecklistAction": "Guardar lista",
     "@saveChecklistAction": {
         "description": "Texto del botón para guardar una lista."

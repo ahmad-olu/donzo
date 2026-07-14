@@ -96,10 +96,24 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
           _isEditing ? l10n.editChecklistTitle : l10n.createChecklistTitle,
         ),
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: isSaving ? null : _save,
+            child: Text(
+              _isEditing
+                  ? l10n.updateChecklistAction
+                  : l10n.saveChecklistAction,
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
+            key: const ValueKey('createChecklistFormList'),
             padding: const EdgeInsets.all(16),
             children: [
               TextFormField(
@@ -188,15 +202,9 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
                   },
                 ),
               ],
+              const SizedBox(height: 16),
+              const _ReminderPlaceholder(),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: isSaving ? null : _save,
-                child: Text(
-                  _isEditing
-                      ? l10n.updateChecklistAction
-                      : l10n.saveChecklistAction,
-                ),
-              ),
             ],
           ),
         ),
@@ -212,5 +220,51 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
       ResetPolicyType.weekly => l10n.resetPolicyWeekly,
       ResetPolicyType.custom => l10n.resetPolicyCustom,
     };
+  }
+}
+
+class _ReminderPlaceholder extends StatelessWidget {
+  const _ReminderPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.notifications_none, color: colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.reminderSectionTitle,
+                    style: textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.reminderManualOnlyMessage,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
