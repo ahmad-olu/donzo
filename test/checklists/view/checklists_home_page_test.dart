@@ -323,12 +323,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No completion history yet.'), findsOneWidget);
+      expect(find.bySemanticsLabel('Laptop, unchecked'), findsOneWidget);
 
       await tester.tap(find.text('Laptop'));
       await tester.pumpAndSettle();
 
       expect(repository.savedChecklists.single.completedCount, 1);
       expect(find.text('1/2 done'), findsOneWidget);
+      expect(find.bySemanticsLabel('Laptop, checked'), findsOneWidget);
     });
 
     testWidgets('resets checked items from detail screen', (tester) async {

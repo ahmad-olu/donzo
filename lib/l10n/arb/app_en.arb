@@ -48,6 +48,26 @@
     "@checklistItemsRequired": {
         "description": "Validation message shown when checklist items are empty."
     },
+    "checklistItemCheckedState": "checked",
+    "@checklistItemCheckedState": {
+        "description": "Screen reader state for a completed checklist item."
+    },
+    "checklistItemUncheckedState": "unchecked",
+    "@checklistItemUncheckedState": {
+        "description": "Screen reader state for an incomplete checklist item."
+    },
+    "checklistItemSemanticLabel": "{item}, {state}",
+    "@checklistItemSemanticLabel": {
+        "description": "Screen reader label for a checklist item row.",
+        "placeholders": {
+            "item": {
+                "type": "String"
+            },
+            "state": {
+                "type": "String"
+            }
+        }
+    },
     "resetPolicyLabel": "Reset policy",
     "@resetPolicyLabel": {
         "description": "Label for selecting when a checklist resets."

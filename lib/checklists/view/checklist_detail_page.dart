@@ -149,6 +149,12 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
                   value: item.isChecked,
                   title: Text(
                     item.text,
+                    semanticsLabel: l10n.checklistItemSemanticLabel(
+                      item.text,
+                      item.isChecked
+                          ? l10n.checklistItemCheckedState
+                          : l10n.checklistItemUncheckedState,
+                    ),
                     style: item.isChecked
                         ? TextStyle(
                             color: colorScheme.onSurfaceVariant,

@@ -48,6 +48,26 @@
     "@checklistItemsRequired": {
         "description": "Mensaje de validación cuando no hay elementos."
     },
+    "checklistItemCheckedState": "marcado",
+    "@checklistItemCheckedState": {
+        "description": "Estado para lector de pantalla de un elemento completado."
+    },
+    "checklistItemUncheckedState": "sin marcar",
+    "@checklistItemUncheckedState": {
+        "description": "Estado para lector de pantalla de un elemento incompleto."
+    },
+    "checklistItemSemanticLabel": "{item}, {state}",
+    "@checklistItemSemanticLabel": {
+        "description": "Etiqueta para lector de pantalla de una fila de lista.",
+        "placeholders": {
+            "item": {
+                "type": "String"
+            },
+            "state": {
+                "type": "String"
+            }
+        }
+    },
     "resetPolicyLabel": "Restablecimiento",
     "@resetPolicyLabel": {
         "description": "Etiqueta para seleccionar cuándo se restablece una lista."
