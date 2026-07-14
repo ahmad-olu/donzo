@@ -32,9 +32,13 @@
     "@checklistItemsLabel": {
         "description": "Etiqueta del campo de elementos de la lista."
     },
-    "checklistItemsHelper": "Un elemento por línea.",
+    "checklistItemsHelper": "Cada línea no vacía se convierte en un elemento. Usa frases cortas y concretas. Puedes pegar desde notas, mensajes o documentos.",
     "@checklistItemsHelper": {
         "description": "Texto de ayuda para el campo de elementos."
+    },
+    "checklistItemsHint": "Ejemplos:\nLlaves\nBilletera\nTeléfono\nCerrar la puerta\nApagar la estufa",
+    "@checklistItemsHint": {
+        "description": "Ejemplo mostrado en el campo de elementos de la lista."
     },
     "checklistItemsRequired": "Escribe al menos un elemento.",
     "@checklistItemsRequired": {

@@ -77,7 +77,9 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
                   labelText: l10n.checklistItemsLabel,
+                  helperMaxLines: 6,
                   helperText: l10n.checklistItemsHelper,
+                  hintText: l10n.checklistItemsHint,
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {

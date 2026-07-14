@@ -32,9 +32,13 @@
     "@checklistItemsLabel": {
         "description": "Label for the raw checklist items input."
     },
-    "checklistItemsHelper": "One item per line.",
+    "checklistItemsHelper": "Each non-empty line becomes one checklist item. Keep items short and action-focused. You can paste from notes, messages, or docs.",
     "@checklistItemsHelper": {
         "description": "Helper text for the raw checklist items input."
+    },
+    "checklistItemsHint": "Examples:\nKeys\nWallet\nPhone\nLock the door\nTurn off stove",
+    "@checklistItemsHint": {
+        "description": "Example multiline placeholder for the raw checklist items input."
     },
     "checklistItemsRequired": "Enter at least one item.",
     "@checklistItemsRequired": {
