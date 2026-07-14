@@ -15,5 +15,65 @@
     "emptyChecklistMessage": "Create one by pasting items one per line.",
     "@emptyChecklistMessage": {
         "description": "Short empty-state message explaining how checklists are created."
+    },
+    "createChecklistTitle": "Create checklist",
+    "@createChecklistTitle": {
+        "description": "Title for the create checklist screen."
+    },
+    "checklistTitleLabel": "Title",
+    "@checklistTitleLabel": {
+        "description": "Label for the checklist title input."
+    },
+    "checklistTitleRequired": "Enter a title.",
+    "@checklistTitleRequired": {
+        "description": "Validation message shown when the checklist title is empty."
+    },
+    "checklistItemsLabel": "Items",
+    "@checklistItemsLabel": {
+        "description": "Label for the raw checklist items input."
+    },
+    "checklistItemsHelper": "One item per line.",
+    "@checklistItemsHelper": {
+        "description": "Helper text for the raw checklist items input."
+    },
+    "checklistItemsRequired": "Enter at least one item.",
+    "@checklistItemsRequired": {
+        "description": "Validation message shown when checklist items are empty."
+    },
+    "saveChecklistAction": "Save checklist",
+    "@saveChecklistAction": {
+        "description": "Button text for saving a checklist."
+    },
+    "deleteChecklistAction": "Delete checklist",
+    "@deleteChecklistAction": {
+        "description": "Tooltip and accessibility label for deleting a checklist."
+    },
+    "checklistProgress": "{completedCount}/{totalCount} done",
+    "@checklistProgress": {
+        "description": "Progress text for a checklist card.",
+        "placeholders": {
+            "completedCount": {
+                "type": "int"
+            },
+            "totalCount": {
+                "type": "int"
+            }
+        }
+    },
+    "checklistsLoadError": "Could not load checklists.",
+    "@checklistsLoadError": {
+        "description": "Error text shown when checklists fail to load."
+    },
+    "retryAction": "Retry",
+    "@retryAction": {
+        "description": "Button text for retrying a failed load."
+    },
+    "resetNowAction": "Reset now",
+    "@resetNowAction": {
+        "description": "Button text for manually resetting a checklist."
+    },
+    "checklistNotFound": "Checklist not found.",
+    "@checklistNotFound": {
+        "description": "Message shown when a checklist detail route cannot find its checklist."
     }
 }

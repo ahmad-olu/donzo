@@ -1,0 +1,124 @@
+import 'dart:async';
+
+import 'package:donezo/checklists/checklists.dart';
+import 'package:donezo/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class ChecklistDetailPage extends ConsumerWidget {
+  const ChecklistDetailPage({required this.checklistId, super.key});
+
+  final String checklistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final checklists = ref.watch(checklistsControllerProvider);
+
+    return checklists.when(
+      data: (items) {
+        final checklist = _findChecklist(items, checklistId);
+        if (checklist == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.appTitle)),
+            body: Center(child: Text(l10n.checklistNotFound)),
+          );
+        }
+
+        return _ChecklistDetailView(checklist: checklist);
+      },
+      error: (error, stackTrace) => Scaffold(
+        appBar: AppBar(title: Text(l10n.appTitle)),
+        body: Center(child: Text(l10n.checklistsLoadError)),
+      ),
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(l10n.appTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+
+  Checklist? _findChecklist(List<Checklist> checklists, String id) {
+    for (final checklist in checklists) {
+      if (checklist.id == id) {
+        return checklist;
+      }
+    }
+
+    return null;
+  }
+}
+
+class _ChecklistDetailView extends ConsumerWidget {
+  const _ChecklistDetailView({required this.checklist});
+
+  final Checklist checklist;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(checklist.title)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: [
+            Text(
+              l10n.checklistProgress(
+                checklist.completedCount,
+                checklist.totalCount,
+              ),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: checklist.completionPercentage),
+            const SizedBox(height: 16),
+            for (final item in checklist.items)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: item.isChecked,
+                title: Text(
+                  item.text,
+                  style: item.isChecked
+                      ? TextStyle(
+                          color: colorScheme.onSurfaceVariant,
+                          decoration: TextDecoration.lineThrough,
+                        )
+                      : null,
+                ),
+                controlAffinity: ListTileControlAffinity.leading,
+                onChanged: (value) {
+                  unawaited(
+                    ref
+                        .read(checklistsControllerProvider.notifier)
+                        .toggleItem(
+                          checklistId: checklist.id,
+                          itemId: item.id,
+                          isChecked: value ?? false,
+                        ),
+                  );
+                },
+              ),
+            const SizedBox(height: 24),
+            OutlinedButton.icon(
+              onPressed: () {
+                unawaited(
+                  ref
+                      .read(checklistsControllerProvider.notifier)
+                      .resetChecklist(checklist.id),
+                );
+              },
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.resetNowAction),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

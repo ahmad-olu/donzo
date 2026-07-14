@@ -15,5 +15,65 @@
     "emptyChecklistMessage": "Crea una pegando elementos, uno por línea.",
     "@emptyChecklistMessage": {
         "description": "Mensaje breve que explica cómo se crean las listas."
+    },
+    "createChecklistTitle": "Crear lista",
+    "@createChecklistTitle": {
+        "description": "Título de la pantalla para crear una lista."
+    },
+    "checklistTitleLabel": "Título",
+    "@checklistTitleLabel": {
+        "description": "Etiqueta del campo de título de la lista."
+    },
+    "checklistTitleRequired": "Escribe un título.",
+    "@checklistTitleRequired": {
+        "description": "Mensaje de validación cuando falta el título."
+    },
+    "checklistItemsLabel": "Elementos",
+    "@checklistItemsLabel": {
+        "description": "Etiqueta del campo de elementos de la lista."
+    },
+    "checklistItemsHelper": "Un elemento por línea.",
+    "@checklistItemsHelper": {
+        "description": "Texto de ayuda para el campo de elementos."
+    },
+    "checklistItemsRequired": "Escribe al menos un elemento.",
+    "@checklistItemsRequired": {
+        "description": "Mensaje de validación cuando no hay elementos."
+    },
+    "saveChecklistAction": "Guardar lista",
+    "@saveChecklistAction": {
+        "description": "Texto del botón para guardar una lista."
+    },
+    "deleteChecklistAction": "Eliminar lista",
+    "@deleteChecklistAction": {
+        "description": "Etiqueta de accesibilidad para eliminar una lista."
+    },
+    "checklistProgress": "{completedCount}/{totalCount} listo",
+    "@checklistProgress": {
+        "description": "Texto de progreso para una tarjeta de lista.",
+        "placeholders": {
+            "completedCount": {
+                "type": "int"
+            },
+            "totalCount": {
+                "type": "int"
+            }
+        }
+    },
+    "checklistsLoadError": "No se pudieron cargar las listas.",
+    "@checklistsLoadError": {
+        "description": "Error mostrado cuando no se pueden cargar las listas."
+    },
+    "retryAction": "Reintentar",
+    "@retryAction": {
+        "description": "Texto del botón para reintentar una carga fallida."
+    },
+    "resetNowAction": "Restablecer ahora",
+    "@resetNowAction": {
+        "description": "Texto del botón para restablecer una lista manualmente."
+    },
+    "checklistNotFound": "Lista no encontrada.",
+    "@checklistNotFound": {
+        "description": "Mensaje mostrado cuando no se encuentra una lista."
     }
 }

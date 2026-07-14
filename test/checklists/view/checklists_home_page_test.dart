@@ -1,0 +1,173 @@
+import 'package:donezo/checklists/checklists.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fake_checklist_repository.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  group('ChecklistsHomePage', () {
+    testWidgets('renders empty state when there are no checklists', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith(
+              (ref) => FakeChecklistRepository(),
+            ),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No checklists yet'), findsOneWidget);
+      expect(find.byIcon(Icons.add), findsOneWidget);
+    });
+
+    testWidgets('creates a checklist from pasted lines', (tester) async {
+      final repository = FakeChecklistRepository();
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).first, 'Leaving home');
+      await tester.enterText(
+        find.byType(TextFormField).last,
+        'Keys\nWallet\nPhone',
+      );
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Leaving home'), findsOneWidget);
+      expect(find.text('0/3 done'), findsOneWidget);
+      expect(repository.savedChecklists.single.items, hasLength(3));
+    });
+
+    testWidgets('renders persisted checklist progress', (tester) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop\nCharger',
+            createdAt: now,
+            updatedAt: now,
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'Laptop', isChecked: true),
+              ChecklistItem(id: 'item-2', text: 'Charger'),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pack bag'), findsOneWidget);
+      expect(find.text('1/2 done'), findsOneWidget);
+    });
+
+    testWidgets('opens detail screen and toggles checklist item', (
+      tester,
+    ) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop\nCharger',
+            createdAt: now,
+            updatedAt: now,
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'Laptop'),
+              ChecklistItem(id: 'item-2', text: 'Charger'),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pack bag'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Laptop'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists.single.completedCount, 1);
+      expect(find.text('1/2 done'), findsOneWidget);
+    });
+
+    testWidgets('resets checked items from detail screen', (tester) async {
+      final now = DateTime(2026, 7, 14);
+      final repository = FakeChecklistRepository(
+        initialChecklists: [
+          Checklist(
+            id: 'checklist-id',
+            title: 'Pack bag',
+            rawItemsText: 'Laptop\nCharger',
+            createdAt: now,
+            updatedAt: now,
+            items: const [
+              ChecklistItem(id: 'item-1', text: 'Laptop', isChecked: true),
+              ChecklistItem(id: 'item-2', text: 'Charger', isChecked: true),
+            ],
+          ),
+        ],
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pack bag'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset now'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists.single.completedCount, 0);
+      expect(find.text('0/2 done'), findsOneWidget);
+    });
+  });
+}

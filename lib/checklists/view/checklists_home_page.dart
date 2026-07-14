@@ -1,20 +1,183 @@
+import 'dart:async';
+
+import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ChecklistsHomePage extends StatelessWidget {
+class ChecklistsHomePage extends ConsumerWidget {
   const ChecklistsHomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final checklists = ref.watch(checklistsControllerProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appTitle)),
-      body: const _EmptyChecklistState(),
+      body: checklists.when(
+        data: (items) {
+          if (items.isEmpty) {
+            return const _EmptyChecklistState();
+          }
+
+          return _ChecklistList(items: items);
+        },
+        error: (error, stackTrace) => _ErrorState(
+          message: l10n.checklistsLoadError,
+          onRetry: () => ref.invalidate(checklistsControllerProvider),
+        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CreateChecklistPage(),
+              ),
+            ),
+          );
+        },
         tooltip: l10n.createChecklistAction,
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class _ChecklistList extends StatelessWidget {
+  const _ChecklistList({required this.items});
+
+  final List<Checklist> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      itemBuilder: (context, index) {
+        return _ChecklistCard(checklist: items[index]);
+      },
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemCount: items.length,
+    );
+  }
+}
+
+class _ChecklistCard extends ConsumerWidget {
+  const _ChecklistCard({required this.checklist});
+
+  final Checklist checklist;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final progress = checklist.completionPercentage;
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () {
+          unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ChecklistDetailPage(checklistId: checklist.id),
+              ),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      checklist.title,
+                      style: textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.deleteChecklistAction,
+                    onPressed: () {
+                      unawaited(
+                        ref
+                            .read(checklistsControllerProvider.notifier)
+                            .deleteChecklist(checklist.id),
+                      );
+                    },
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.checklistProgress(
+                  checklist.completedCount,
+                  checklist.totalCount,
+                ),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(value: progress),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: colorScheme.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retryAction),
+            ),
+          ],
+        ),
       ),
     );
   }
