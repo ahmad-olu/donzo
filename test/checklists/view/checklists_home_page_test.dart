@@ -32,12 +32,14 @@ void main() {
 
     testWidgets('creates a checklist from pasted lines', (tester) async {
       final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
 
       await tester.pumpApp(
         const ChecklistsHomePage(),
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -71,12 +73,14 @@ void main() {
 
     testWidgets('saves selected reset policy', (tester) async {
       final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
 
       await tester.pumpApp(
         const ChecklistsHomePage(),
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -99,11 +103,12 @@ void main() {
         repository.savedChecklists.single.resetPolicy.type,
         ResetPolicyType.weekly,
       );
-      expect(find.text('Weekly'), findsOneWidget);
+      expect(find.text('Reset: Weekly'), findsOneWidget);
     });
 
     testWidgets('renders persisted checklist progress', (tester) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -125,6 +130,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),
@@ -133,7 +139,63 @@ void main() {
 
       expect(find.text('Pack bag'), findsOneWidget);
       expect(find.text('1/2 done'), findsOneWidget);
+      expect(find.text('Reset: Manual'), findsOneWidget);
+      expect(find.text('No completions yet.'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders reset policy and latest completion on checklist cards',
+      (
+        tester,
+      ) async {
+        final now = DateTime(2026, 7, 14);
+        final historyRepository = FakeHistoryRepository();
+        await historyRepository.save(
+          CompletionSession(
+            id: 'session-id',
+            checklistId: 'checklist-id',
+            completedAt: DateTime(2026, 7, 14, 9, 30),
+            completionPercentage: 1,
+          ),
+        );
+        final repository = FakeChecklistRepository(
+          initialChecklists: [
+            Checklist(
+              id: 'checklist-id',
+              title: 'Pack bag',
+              rawItemsText: 'Laptop',
+              resetPolicy: const ResetPolicy.daily(),
+              createdAt: now,
+              updatedAt: now,
+              items: const [
+                ChecklistItem(id: 'item-1', text: 'Laptop', isChecked: true),
+              ],
+            ),
+          ],
+        );
+
+        await tester.pumpApp(
+          const ChecklistsHomePage(),
+          wrapper: (child) => ProviderScope(
+            overrides: [
+              checklistRepositoryProvider.overrideWith((ref) => repository),
+              historyRepositoryProvider.overrideWith(
+                (ref) => historyRepository,
+              ),
+            ],
+            child: child,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Reset: Daily'), findsOneWidget);
+        expect(
+          find.textContaining('Last completed Jul 14, 2026'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('9:30'), findsOneWidget);
+      },
+    );
 
     testWidgets('applies due scheduled reset when checklists load', (
       tester,
@@ -178,6 +240,7 @@ void main() {
 
     testWidgets('confirms before deleting checklist', (tester) async {
       final now = DateTime(2026, 7, 14);
+      final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
           Checklist(
@@ -196,6 +259,7 @@ void main() {
         wrapper: (child) => ProviderScope(
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
           ],
           child: child,
         ),

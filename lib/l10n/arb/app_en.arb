@@ -141,6 +141,32 @@
             }
         }
     },
+    "homeResetPolicy": "Reset: {policy}",
+    "@homeResetPolicy": {
+        "description": "Reset policy metadata shown on a checklist card.",
+        "placeholders": {
+            "policy": {
+                "type": "String"
+            }
+        }
+    },
+    "homeLastCompleted": "Last completed {date}",
+    "@homeLastCompleted": {
+        "description": "Most recent completion timestamp shown on a checklist card.",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "homeLastCompletedEmpty": "No completions yet.",
+    "@homeLastCompletedEmpty": {
+        "description": "Checklist card metadata shown before any completions exist."
+    },
+    "homeHistoryLoadError": "Could not load completion history.",
+    "@homeHistoryLoadError": {
+        "description": "Checklist card metadata shown when completion history cannot be loaded."
+    },
     "checklistsLoadError": "Could not load checklists.",
     "@checklistsLoadError": {
         "description": "Error text shown when checklists fail to load."

@@ -141,6 +141,32 @@
             }
         }
     },
+    "homeResetPolicy": "Restablecimiento: {policy}",
+    "@homeResetPolicy": {
+        "description": "Metadatos de política de restablecimiento en una tarjeta de lista.",
+        "placeholders": {
+            "policy": {
+                "type": "String"
+            }
+        }
+    },
+    "homeLastCompleted": "Última vez completada: {date}",
+    "@homeLastCompleted": {
+        "description": "Marca de tiempo de la última finalización en una tarjeta de lista.",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "homeLastCompletedEmpty": "Aún no hay completadas.",
+    "@homeLastCompletedEmpty": {
+        "description": "Metadatos mostrados antes de que existan finalizaciones."
+    },
+    "homeHistoryLoadError": "No se pudo cargar el historial.",
+    "@homeHistoryLoadError": {
+        "description": "Metadatos mostrados cuando no se puede cargar el historial."
+    },
     "checklistsLoadError": "No se pudieron cargar las listas.",
     "@checklistsLoadError": {
         "description": "Error mostrado cuando no se pueden cargar las listas."

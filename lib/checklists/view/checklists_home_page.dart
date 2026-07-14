@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:donezo/checklists/checklists.dart';
+import 'package:donezo/history/history.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 class ChecklistsHomePage extends ConsumerWidget {
   const ChecklistsHomePage({super.key});
@@ -131,11 +133,14 @@ class _ChecklistCard extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                _resetPolicyLabel(l10n, checklist.resetPolicy),
+                l10n.homeResetPolicy(
+                  _resetPolicyLabel(l10n, checklist.resetPolicy),
+                ),
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
+              _LastCompletedText(checklistId: checklist.id),
               const SizedBox(height: 8),
               LinearProgressIndicator(value: progress),
             ],
@@ -182,6 +187,50 @@ class _ChecklistCard extends ConsumerWidget {
           .read(checklistsControllerProvider.notifier)
           .deleteChecklist(checklist.id);
     }
+  }
+}
+
+class _LastCompletedText extends ConsumerWidget {
+  const _LastCompletedText({required this.checklistId});
+
+  final String checklistId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final sessions = ref.watch(recentCompletionSessionsProvider(checklistId));
+    final style = textTheme.bodySmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+
+    return sessions.when(
+      data: (items) {
+        final latest = items.firstOrNull;
+        final text = latest == null
+            ? l10n.homeLastCompletedEmpty
+            : l10n.homeLastCompleted(
+                _dateFormatter(context).format(latest.completedAt),
+              );
+
+        return Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(text, style: style),
+        );
+      },
+      error: (error, stackTrace) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(l10n.homeHistoryLoadError, style: style),
+      ),
+      loading: () => const SizedBox.shrink(),
+    );
+  }
+
+  DateFormat _dateFormatter(BuildContext context) {
+    return DateFormat.yMMMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).add_jm();
   }
 }
 
