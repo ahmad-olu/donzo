@@ -1,0 +1,134 @@
+Donezo Store Upload Information
+================================
+
+App Identity
+------------
+App name: Donezo
+Subtitle / Short tagline: Repeatable checklists for routines you do often.
+Package / Bundle ID: TODO
+Version name: 1.0.0
+Build number: 1
+Primary category: Productivity
+Secondary category: Utilities
+Content rating notes: No user-generated public content, no social features, no ads.
+
+
+Short Description
+-----------------
+Create reusable checklists for everyday routines, track progress, and reset them when you are ready.
+
+
+Long Description
+----------------
+Donezo is a lightweight checklist app for routines you repeat often: leaving home, packing a bag, closing a shop, preparing for travel, or checking a workflow before you start.
+
+Create a checklist quickly by pasting one item per line. Donezo turns the text into clean, reusable checklist items and keeps your progress locally on your device.
+
+Core features:
+- Fast checklist creation from plain text
+- Reusable checklists for recurring routines
+- Manual, on-close, daily, weekly, and custom reset policies
+- Progress tracking for each checklist
+- Completion history with recent progress
+- Local-first data storage
+- Light and dark theme support
+
+Donezo is built for focused personal use. It avoids accounts, feeds, and unnecessary setup so you can open a checklist, mark items done, and move on.
+
+
+What's New In This Update
+-------------------------
+Initial release of Donezo.
+
+Includes:
+- Create and edit reusable checklists
+- Paste checklist items one per line
+- Track checked and unchecked items
+- Reset checklists manually or on a schedule
+- View completion history
+- Light and dark themes
+- Local-only checklist storage
+
+
+Keywords / Search Terms
+-----------------------
+checklist, todo, routine, productivity, packing list, daily checklist, reusable checklist, task list, reminder, habit, workflow
+
+
+Promotional Text
+----------------
+Reusable checklists for the routines you do again and again.
+
+
+Privacy Summary
+---------------
+Donezo stores checklist data locally on the user's device.
+
+Data collection: TODO confirm before upload.
+Suggested current claim: No personal data is collected or shared by the app.
+
+Accounts: Not required.
+Ads: None.
+Analytics: None, unless added later.
+Third-party sharing: None, unless added later.
+
+
+Data Safety / Privacy Form Notes
+--------------------------------
+Use these only if they match the final release build:
+- Data collected: None
+- Data shared with third parties: No
+- Data encrypted in transit: Not applicable if no data leaves the device
+- Users can request data deletion: Not applicable for local-only data; users can delete app data or uninstall the app
+- Account creation: Not supported
+
+
+Permissions
+-----------
+Current expected permissions:
+- Local notifications: only if reminders are enabled in the release build
+- Location: only if geofence reminders ship in the release build
+
+Do not declare location permissions if location reminders are not included.
+Do not request notification permission before the user enables a reminder feature.
+
+
+Support Information
+-------------------
+Support email: TODO
+Website: TODO
+Privacy policy URL: TODO
+
+
+Review Notes
+------------
+Donezo is a local-first productivity app for creating reusable checklists. The app does not require an account. Checklist data is stored on the device.
+
+If notification reminders are enabled in the submitted build, they are used only to remind the user about their own checklist.
+
+
+Screenshot Checklist
+--------------------
+Prepare screenshots for:
+- Empty home screen
+- Checklist creation screen
+- Checklist detail with checked items
+- History screen
+- Dark mode
+
+
+Pre-Upload Checklist
+--------------------
+- Confirm app icon
+- Confirm splash screen
+- Confirm package ID / bundle ID
+- Confirm version and build number
+- Confirm privacy policy URL
+- Confirm support email
+- Confirm notification permission behavior
+- Confirm location permissions are absent unless geofencing ships
+- Run flutter analyze
+- Run dart run custom_lint
+- Run flutter test
+- Build release APK/AAB for Play Store
+- Build iOS archive for App Store, if iOS ships
