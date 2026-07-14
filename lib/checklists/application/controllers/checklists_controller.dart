@@ -27,12 +27,17 @@ class ChecklistsController extends _$ChecklistsController {
   }) async {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final parser = ref.read(checklistItemParserProvider);
+    final parsedItems = parser.parse(rawItemsText);
+    if (parsedItems.isEmpty) {
+      return;
+    }
+
     final now = DateTime.now();
     final checklist = Checklist(
       id: const Uuid().v4(),
       title: title.trim(),
       rawItemsText: rawItemsText,
-      items: parser.parse(rawItemsText),
+      items: parsedItems,
       resetPolicy: resetPolicy,
       createdAt: now,
       updatedAt: now,
@@ -65,6 +70,10 @@ class ChecklistsController extends _$ChecklistsController {
     final parsedItems = ref
         .read(checklistItemParserProvider)
         .parse(rawItemsText);
+    if (parsedItems.isEmpty) {
+      return;
+    }
+
     await repository.save(
       checklist.copyWith(
         title: title.trim(),
