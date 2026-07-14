@@ -197,6 +197,63 @@ void main() {
       },
     );
 
+    testWidgets(
+      'handles long checklist titles and item text without overflow',
+      (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final now = DateTime(2026, 7, 14);
+        final historyRepository = FakeHistoryRepository();
+        const longTitle =
+            'International travel preparation checklist '
+            'with a very long destination and packing context';
+        const longItem =
+            'Confirm the backup passport copies, printed hotel '
+            'reservation details, offline maps, transit instructions, and '
+            'emergency contact packet are all packed in the front pocket';
+        final repository = FakeChecklistRepository(
+          initialChecklists: [
+            Checklist(
+              id: 'checklist-id',
+              title: longTitle,
+              rawItemsText: longItem,
+              createdAt: now,
+              updatedAt: now,
+              items: const [ChecklistItem(id: 'item-1', text: longItem)],
+            ),
+          ],
+        );
+
+        await tester.pumpApp(
+          const ChecklistsHomePage(),
+          wrapper: (child) => ProviderScope(
+            overrides: [
+              checklistRepositoryProvider.overrideWith((ref) => repository),
+              historyRepositoryProvider.overrideWith(
+                (ref) => historyRepository,
+              ),
+            ],
+            child: child,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(longTitle), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text(longTitle));
+        await tester.pumpAndSettle();
+
+        expect(find.text(longItem), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('applies due scheduled reset when checklists load', (
       tester,
     ) async {

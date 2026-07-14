@@ -94,7 +94,11 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(checklist.title),
+          title: Text(
+            checklist.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           actions: [
             IconButton(
               tooltip: l10n.historyAction,
@@ -149,6 +153,8 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
                   value: item.isChecked,
                   title: Text(
                     item.text,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     semanticsLabel: l10n.checklistItemSemanticLabel(
                       item.text,
                       item.isChecked
