@@ -1,5 +1,6 @@
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/history/history.dart';
+import 'package:donezo/reminders/reminders.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,7 +102,7 @@ void main() {
         const Offset(0, -560),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Time reminder'));
       await tester.pumpAndSettle();
       expect(find.text('Mon'), findsOneWidget);
       await tester.tap(find.text('Mon'));
@@ -119,6 +120,119 @@ void main() {
       expect(trigger.hour, 9);
       expect(trigger.minute, 0);
       expect(trigger.weekdays, [1, 3]);
+    });
+
+    testWidgets('warns when notification permission is denied', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
+      final reminderClient = _FakeReminderNotificationClient(
+        permissionsGranted: false,
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
+            reminderNotificationClientProvider.overrideWith(
+              (ref) => reminderClient,
+            ),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Morning');
+      await tester.enterText(find.byType(TextFormField).last, 'Water\nKeys');
+      await tester.drag(
+        find.byKey(const ValueKey('createChecklistFormList')),
+        const Offset(0, -560),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Time reminder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists, hasLength(1));
+      expect(reminderClient.permissionRequestCount, 1);
+      expect(reminderClient.scheduledRequests, isEmpty);
+      const deniedMessage =
+          'Checklist saved, but reminders are off because notification '
+          'permission was denied.';
+      expect(find.text(deniedMessage), findsOneWidget);
+    });
+
+    testWidgets('saves a location reminder from current location', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
+      final locationClient = _FakeLocationReminderClient(
+        location: const CapturedLocation(
+          latitude: 6.5244,
+          longitude: 3.3792,
+        ),
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
+            locationReminderClientProvider.overrideWith(
+              (ref) => locationClient,
+            ),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Errand');
+      await tester.enterText(find.byType(TextFormField).last, 'Buy milk');
+      await tester.drag(
+        find.byKey(const ValueKey('createChecklistFormList')),
+        const Offset(0, -620),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Location reminder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use current location'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Location: 6.52440, 3.37920'), findsOneWidget);
+
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      final trigger = repository.savedChecklists.single.reminderTriggers.single;
+      expect(trigger.type, ReminderTriggerType.location);
+      expect(trigger.latitude, 6.5244);
+      expect(trigger.longitude, 3.3792);
+      expect(trigger.radiusMeters, 150);
+      expect(trigger.locationEvent, LocationTriggerEvent.enter);
+      expect(locationClient.requestPermissionCount, 0);
+      expect(locationClient.getCurrentLocationCount, 1);
     });
 
     testWidgets('validates very large pasted checklist text', (tester) async {
@@ -249,6 +363,7 @@ void main() {
               title: 'Pack bag',
               rawItemsText: 'Laptop',
               resetPolicy: const ResetPolicy.daily(),
+              lastResetAt: DateTime(2026, 7, 15),
               createdAt: now,
               updatedAt: now,
               items: const [
@@ -265,6 +380,12 @@ void main() {
               checklistRepositoryProvider.overrideWith((ref) => repository),
               historyRepositoryProvider.overrideWith(
                 (ref) => historyRepository,
+              ),
+              recentCompletionSessionsProvider.overrideWith(
+                (ref, checklistId) => historyRepository.readRecent(
+                  checklistId: checklistId,
+                  limit: 5,
+                ),
               ),
             ],
             child: child,
@@ -652,4 +773,79 @@ String _oversizedRawItemsText() {
     ChecklistItemParser.maxItemCount + 1,
     (index) => 'Item $index',
   ).join('\n');
+}
+
+class _FakeReminderNotificationClient implements ReminderNotificationClient {
+  _FakeReminderNotificationClient({required this.permissionsGranted});
+
+  final bool permissionsGranted;
+  final scheduledRequests = <ReminderNotificationRequest>[];
+  int permissionRequestCount = 0;
+
+  @override
+  Future<void> initialize({
+    required ReminderNotificationTapHandler? onTap,
+  }) async {}
+
+  @override
+  Future<bool> requestPermissions() async {
+    permissionRequestCount++;
+    return permissionsGranted;
+  }
+
+  @override
+  Future<void> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    required DateTime scheduledAt,
+    required ReminderNotificationRepeat repeat,
+  }) async {
+    scheduledRequests.add(
+      ReminderNotificationRequest(
+        id: id,
+        title: title,
+        body: body,
+        payload: payload,
+        scheduledAt: scheduledAt,
+        repeat: repeat,
+      ),
+    );
+  }
+
+  @override
+  Future<void> cancel(int id) async {}
+}
+
+class _FakeLocationReminderClient implements LocationReminderClient {
+  _FakeLocationReminderClient({
+    required this.location,
+  });
+
+  final CapturedLocation location;
+  int requestPermissionCount = 0;
+  int getCurrentLocationCount = 0;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async {
+    return true;
+  }
+
+  @override
+  Future<LocationPermissionState> checkPermission() async {
+    return LocationPermissionState.whileInUse;
+  }
+
+  @override
+  Future<LocationPermissionState> requestPermission() async {
+    requestPermissionCount++;
+    return LocationPermissionState.whileInUse;
+  }
+
+  @override
+  Future<CapturedLocation> getCurrentLocation() async {
+    getCurrentLocationCount++;
+    return location;
+  }
 }

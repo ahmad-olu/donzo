@@ -6,6 +6,12 @@ import 'package:uuid/uuid.dart';
 
 part 'checklists_controller.g.dart';
 
+enum ChecklistSaveOutcome {
+  notSaved,
+  saved,
+  savedWithReminderPermissionDenied,
+}
+
 @riverpod
 class ChecklistsController extends _$ChecklistsController {
   @override
@@ -21,7 +27,7 @@ class ChecklistsController extends _$ChecklistsController {
     return checklists;
   }
 
-  Future<void> createChecklist({
+  Future<ChecklistSaveOutcome> createChecklist({
     required String title,
     required String rawItemsText,
     ResetPolicy resetPolicy = const ResetPolicy.manual(),
@@ -30,12 +36,12 @@ class ChecklistsController extends _$ChecklistsController {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final parser = ref.read(checklistItemParserProvider);
     if (parser.exceedsMaxItemCount(rawItemsText)) {
-      return;
+      return ChecklistSaveOutcome.notSaved;
     }
 
     final parsedItems = parser.parse(rawItemsText);
     if (parsedItems.isEmpty) {
-      return;
+      return ChecklistSaveOutcome.notSaved;
     }
 
     final now = DateTime.now();
@@ -51,9 +57,14 @@ class ChecklistsController extends _$ChecklistsController {
     );
 
     await repository.save(checklist);
-    await _rescheduleReminders(checklist: checklist);
+    final remindersScheduled = await _rescheduleReminders(
+      checklist: checklist,
+    );
     ref.invalidateSelf();
     await future;
+    return remindersScheduled
+        ? ChecklistSaveOutcome.saved
+        : ChecklistSaveOutcome.savedWithReminderPermissionDenied;
   }
 
   Future<void> deleteChecklist(String id) async {
@@ -69,7 +80,7 @@ class ChecklistsController extends _$ChecklistsController {
     await future;
   }
 
-  Future<void> updateChecklist({
+  Future<ChecklistSaveOutcome> updateChecklist({
     required String checklistId,
     required String title,
     required String rawItemsText,
@@ -79,17 +90,17 @@ class ChecklistsController extends _$ChecklistsController {
     final repository = await ref.read(checklistRepositoryProvider.future);
     final checklist = await repository.read(checklistId);
     if (checklist == null) {
-      return;
+      return ChecklistSaveOutcome.notSaved;
     }
 
     final parser = ref.read(checklistItemParserProvider);
     if (parser.exceedsMaxItemCount(rawItemsText)) {
-      return;
+      return ChecklistSaveOutcome.notSaved;
     }
 
     final parsedItems = parser.parse(rawItemsText);
     if (parsedItems.isEmpty) {
-      return;
+      return ChecklistSaveOutcome.notSaved;
     }
 
     final updatedChecklist = checklist.copyWith(
@@ -104,12 +115,15 @@ class ChecklistsController extends _$ChecklistsController {
       updatedAt: DateTime.now(),
     );
     await repository.save(updatedChecklist);
-    await _rescheduleReminders(
+    final remindersScheduled = await _rescheduleReminders(
       previousChecklist: checklist,
       checklist: updatedChecklist,
     );
     ref.invalidateSelf();
     await future;
+    return remindersScheduled
+        ? ChecklistSaveOutcome.saved
+        : ChecklistSaveOutcome.savedWithReminderPermissionDenied;
   }
 
   Future<void> toggleItem({
@@ -239,7 +253,7 @@ class ChecklistsController extends _$ChecklistsController {
     );
   }
 
-  Future<void> _rescheduleReminders({
+  Future<bool> _rescheduleReminders({
     required Checklist checklist,
     Checklist? previousChecklist,
   }) async {
@@ -247,7 +261,7 @@ class ChecklistsController extends _$ChecklistsController {
         previousChecklist?.reminderTriggers.isNotEmpty ?? false;
     final hasReminders = checklist.reminderTriggers.isNotEmpty;
     if (!hadReminders && !hasReminders) {
-      return;
+      return true;
     }
 
     final reminderService = ref.read(reminderNotificationServiceProvider);
@@ -255,11 +269,13 @@ class ChecklistsController extends _$ChecklistsController {
       await reminderService.cancelChecklistReminders(checklist.id);
     }
     if (hasReminders) {
-      await reminderService.scheduleChecklistTimeReminders(
+      return reminderService.scheduleChecklistTimeReminders(
         checklistId: checklist.id,
         checklistTitle: checklist.title,
         triggers: checklist.reminderTriggers,
       );
     }
+
+    return true;
   }
 }

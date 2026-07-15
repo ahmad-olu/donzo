@@ -174,6 +174,78 @@
     "@weekdaySundayShort": {
         "description": "Etiqueta corta para domingo."
     },
+    "notificationPermissionDeniedMessage": "Lista guardada, pero los recordatorios están desactivados porque se denegó el permiso de notificaciones.",
+    "@notificationPermissionDeniedMessage": {
+        "description": "Mensaje mostrado después de guardar una lista cuando se deniega el permiso de notificaciones."
+    },
+    "locationReminderToggle": "Recordatorio por ubicación",
+    "@locationReminderToggle": {
+        "description": "Etiqueta para activar un recordatorio por ubicación."
+    },
+    "locationReminderEnter": "Llegar",
+    "@locationReminderEnter": {
+        "description": "Etiqueta para activar al entrar en un área."
+    },
+    "locationReminderExit": "Salir",
+    "@locationReminderExit": {
+        "description": "Etiqueta para activar al salir de un área."
+    },
+    "locationReminderUseCurrent": "Usar ubicación actual",
+    "@locationReminderUseCurrent": {
+        "description": "Botón para capturar la ubicación actual."
+    },
+    "locationReminderCapturing": "Buscando ubicación...",
+    "@locationReminderCapturing": {
+        "description": "Texto mientras se captura la ubicación actual."
+    },
+    "locationReminderNoLocation": "No se seleccionó ubicación.",
+    "@locationReminderNoLocation": {
+        "description": "Resumen antes de capturar una ubicación."
+    },
+    "locationReminderCoordinates": "Ubicación: {latitude}, {longitude}",
+    "@locationReminderCoordinates": {
+        "description": "Resumen con coordenadas capturadas.",
+        "placeholders": {
+            "latitude": {
+                "type": "String"
+            },
+            "longitude": {
+                "type": "String"
+            }
+        }
+    },
+    "locationReminderRadiusLabel": "Radio en metros",
+    "@locationReminderRadiusLabel": {
+        "description": "Etiqueta para el radio del recordatorio por ubicación."
+    },
+    "locationReminderRadiusHelper": "Usa una distancia práctica alrededor de la ubicación seleccionada.",
+    "@locationReminderRadiusHelper": {
+        "description": "Ayuda para el campo de radio."
+    },
+    "locationReminderRadiusRequired": "Escribe un radio mayor que 0.",
+    "@locationReminderRadiusRequired": {
+        "description": "Validación para radio inválido."
+    },
+    "locationReminderLocationRequired": "Captura una ubicación antes de guardar este recordatorio.",
+    "@locationReminderLocationRequired": {
+        "description": "Validación cuando falta ubicación."
+    },
+    "locationReminderServicesDisabled": "Activa los servicios de ubicación para usar recordatorios por ubicación.",
+    "@locationReminderServicesDisabled": {
+        "description": "Mensaje cuando los servicios de ubicación están desactivados."
+    },
+    "locationReminderPermissionDenied": "Se denegó el permiso de ubicación.",
+    "@locationReminderPermissionDenied": {
+        "description": "Mensaje cuando se deniega el permiso de ubicación."
+    },
+    "locationReminderPermissionPermanentlyDenied": "El permiso de ubicación está bloqueado. Actívalo en los ajustes del sistema.",
+    "@locationReminderPermissionPermanentlyDenied": {
+        "description": "Mensaje cuando el permiso está bloqueado."
+    },
+    "locationReminderUnavailable": "La ubicación actual no está disponible en este momento.",
+    "@locationReminderUnavailable": {
+        "description": "Mensaje cuando falla la captura de ubicación."
+    },
     "saveChecklistAction": "Guardar lista",
     "@saveChecklistAction": {
         "description": "Texto del botón para guardar una lista."

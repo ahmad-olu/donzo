@@ -174,6 +174,78 @@
     "@weekdaySundayShort": {
         "description": "Short weekday label for Sunday."
     },
+    "notificationPermissionDeniedMessage": "Checklist saved, but reminders are off because notification permission was denied.",
+    "@notificationPermissionDeniedMessage": {
+        "description": "Snackbar shown after saving a checklist when notification permission is denied."
+    },
+    "locationReminderToggle": "Location reminder",
+    "@locationReminderToggle": {
+        "description": "Toggle label for enabling a location reminder."
+    },
+    "locationReminderEnter": "Arrive",
+    "@locationReminderEnter": {
+        "description": "Segment label for triggering a location reminder when entering an area."
+    },
+    "locationReminderExit": "Leave",
+    "@locationReminderExit": {
+        "description": "Segment label for triggering a location reminder when exiting an area."
+    },
+    "locationReminderUseCurrent": "Use current location",
+    "@locationReminderUseCurrent": {
+        "description": "Button label for capturing the current location."
+    },
+    "locationReminderCapturing": "Finding location...",
+    "@locationReminderCapturing": {
+        "description": "Button label while capturing current location."
+    },
+    "locationReminderNoLocation": "No location selected.",
+    "@locationReminderNoLocation": {
+        "description": "Summary shown before a location has been captured."
+    },
+    "locationReminderCoordinates": "Location: {latitude}, {longitude}",
+    "@locationReminderCoordinates": {
+        "description": "Summary showing captured coordinates.",
+        "placeholders": {
+            "latitude": {
+                "type": "String"
+            },
+            "longitude": {
+                "type": "String"
+            }
+        }
+    },
+    "locationReminderRadiusLabel": "Radius in meters",
+    "@locationReminderRadiusLabel": {
+        "description": "Label for location reminder radius input."
+    },
+    "locationReminderRadiusHelper": "Use a practical distance around the selected location.",
+    "@locationReminderRadiusHelper": {
+        "description": "Helper text for location reminder radius input."
+    },
+    "locationReminderRadiusRequired": "Enter a radius greater than 0.",
+    "@locationReminderRadiusRequired": {
+        "description": "Validation message for invalid location radius."
+    },
+    "locationReminderLocationRequired": "Capture a location before saving this reminder.",
+    "@locationReminderLocationRequired": {
+        "description": "Validation message when location reminder is enabled without coordinates."
+    },
+    "locationReminderServicesDisabled": "Turn on location services to use location reminders.",
+    "@locationReminderServicesDisabled": {
+        "description": "Snackbar shown when device location services are disabled."
+    },
+    "locationReminderPermissionDenied": "Location permission was denied.",
+    "@locationReminderPermissionDenied": {
+        "description": "Snackbar shown when location permission is denied."
+    },
+    "locationReminderPermissionPermanentlyDenied": "Location permission is blocked. Enable it in system settings.",
+    "@locationReminderPermissionPermanentlyDenied": {
+        "description": "Snackbar shown when location permission is permanently denied."
+    },
+    "locationReminderUnavailable": "Current location is unavailable right now.",
+    "@locationReminderUnavailable": {
+        "description": "Snackbar shown when current location capture fails."
+    },
     "saveChecklistAction": "Save checklist",
     "@saveChecklistAction": {
         "description": "Button text for saving a checklist."

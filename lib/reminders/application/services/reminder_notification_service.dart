@@ -223,14 +223,14 @@ class ReminderNotificationService {
     required List<ReminderTrigger> triggers,
     DateTime? now,
   }) async {
-    await initialize();
-
     final timeTriggers = triggers
         .where((trigger) => trigger.type == ReminderTriggerType.time)
         .toList(growable: false);
     if (timeTriggers.isEmpty) {
       return true;
     }
+
+    await initialize();
 
     final granted = await _client.requestPermissions();
     if (!granted) {

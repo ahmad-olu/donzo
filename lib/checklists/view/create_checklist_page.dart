@@ -1,5 +1,6 @@
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/l10n/l10n.dart';
+import 'package:donezo/reminders/reminders.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,10 +19,16 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
   final _titleController = TextEditingController();
   final _itemsController = TextEditingController();
   final _customResetHoursController = TextEditingController(text: '24');
+  final _locationRadiusController = TextEditingController(text: '150');
   ResetPolicyType _resetPolicyType = ResetPolicyType.manual;
   bool _timeReminderEnabled = false;
+  bool _locationReminderEnabled = false;
+  bool _isCapturingLocation = false;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
   final _reminderWeekdays = <int>{};
+  LocationTriggerEvent _locationEvent = LocationTriggerEvent.enter;
+  double? _locationLatitude;
+  double? _locationLongitude;
 
   bool get _isEditing => widget.checklist != null;
 
@@ -47,6 +54,19 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
         );
         _reminderWeekdays.addAll(timeTrigger.weekdays);
       }
+      final locationTrigger = _firstLocationReminderTrigger(
+        checklist.reminderTriggers,
+      );
+      if (locationTrigger != null) {
+        _locationReminderEnabled = true;
+        _locationLatitude = locationTrigger.latitude;
+        _locationLongitude = locationTrigger.longitude;
+        _locationEvent =
+            locationTrigger.locationEvent ?? LocationTriggerEvent.enter;
+        _locationRadiusController.text = (locationTrigger.radiusMeters ?? 150)
+            .round()
+            .toString();
+      }
     }
   }
 
@@ -55,6 +75,7 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
     _titleController.dispose();
     _itemsController.dispose();
     _customResetHoursController.dispose();
+    _locationRadiusController.dispose();
     super.dispose();
   }
 
@@ -63,17 +84,19 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
       return;
     }
 
+    final l10n = context.l10n;
     final controller = ref.read(checklistsControllerProvider.notifier);
     final checklist = widget.checklist;
+    late final ChecklistSaveOutcome outcome;
     if (checklist == null) {
-      await controller.createChecklist(
+      outcome = await controller.createChecklist(
         title: _titleController.text,
         rawItemsText: _itemsController.text,
         resetPolicy: _resetPolicy(),
         reminderTriggers: _reminderTriggers(),
       );
     } else {
-      await controller.updateChecklist(
+      outcome = await controller.updateChecklist(
         checklistId: checklist.id,
         title: _titleController.text,
         rawItemsText: _itemsController.text,
@@ -83,6 +106,13 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
     }
 
     if (mounted) {
+      if (outcome == ChecklistSaveOutcome.savedWithReminderPermissionDenied) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.notificationPermissionDeniedMessage),
+          ),
+        );
+      }
       Navigator.of(context).pop();
     }
   }
@@ -100,17 +130,37 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
   }
 
   List<ReminderTrigger> _reminderTriggers() {
-    if (!_timeReminderEnabled) {
-      return const [];
+    final triggers = <ReminderTrigger>[];
+    if (_timeReminderEnabled) {
+      triggers.add(
+        ReminderTrigger.time(
+          hour: _reminderTime.hour,
+          minute: _reminderTime.minute,
+          weekdays: _reminderWeekdays.toList()..sort(),
+        ),
+      );
     }
 
-    return [
-      ReminderTrigger.time(
-        hour: _reminderTime.hour,
-        minute: _reminderTime.minute,
-        weekdays: _reminderWeekdays.toList()..sort(),
-      ),
-    ];
+    final latitude = _locationLatitude;
+    final longitude = _locationLongitude;
+    final radiusMeters = double.tryParse(_locationRadiusController.text);
+    if (_locationReminderEnabled &&
+        latitude != null &&
+        longitude != null &&
+        radiusMeters != null &&
+        radiusMeters > 0) {
+      triggers.add(
+        ReminderTrigger.location(
+          latitude: latitude,
+          longitude: longitude,
+          radiusMeters: radiusMeters,
+          event: _locationEvent,
+          label: 'Current location',
+        ),
+      );
+    }
+
+    return triggers;
   }
 
   Future<void> _pickReminderTime() async {
@@ -131,6 +181,61 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
     }
 
     return null;
+  }
+
+  ReminderTrigger? _firstLocationReminderTrigger(
+    List<ReminderTrigger> triggers,
+  ) {
+    for (final trigger in triggers) {
+      if (trigger.type == ReminderTriggerType.location) {
+        return trigger;
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _captureCurrentLocation() async {
+    setState(() => _isCapturingLocation = true);
+    final result = await ref
+        .read(locationReminderServiceProvider)
+        .captureCurrentLocation();
+    if (!mounted) {
+      return;
+    }
+
+    final location = result.location;
+    setState(() {
+      _isCapturingLocation = false;
+      if (location != null) {
+        _locationLatitude = location.latitude;
+        _locationLongitude = location.longitude;
+      }
+    });
+
+    final failure = result.failure;
+    if (failure != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_locationFailureMessage(context.l10n, failure)),
+        ),
+      );
+    }
+  }
+
+  String _locationFailureMessage(
+    AppLocalizations l10n,
+    LocationCaptureFailure failure,
+  ) {
+    return switch (failure) {
+      LocationCaptureFailure.servicesDisabled =>
+        l10n.locationReminderServicesDisabled,
+      LocationCaptureFailure.permissionDenied =>
+        l10n.locationReminderPermissionDenied,
+      LocationCaptureFailure.permissionPermanentlyDenied =>
+        l10n.locationReminderPermissionPermanentlyDenied,
+      LocationCaptureFailure.unavailable => l10n.locationReminderUnavailable,
+    };
   }
 
   @override
@@ -258,12 +363,25 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
               const SizedBox(height: 16),
               _ReminderSection(
                 enabled: _timeReminderEnabled,
+                locationEnabled: _locationReminderEnabled,
+                isCapturingLocation: _isCapturingLocation,
                 time: _reminderTime,
                 weekdays: _reminderWeekdays,
+                locationEvent: _locationEvent,
+                locationLatitude: _locationLatitude,
+                locationLongitude: _locationLongitude,
+                locationRadiusController: _locationRadiusController,
                 onEnabledChanged: (value) {
                   setState(() => _timeReminderEnabled = value);
                 },
+                onLocationEnabledChanged: (value) {
+                  setState(() => _locationReminderEnabled = value);
+                },
                 onPickTime: _pickReminderTime,
+                onCaptureLocation: _captureCurrentLocation,
+                onLocationEventChanged: (value) {
+                  setState(() => _locationEvent = value);
+                },
                 onWeekdayToggled: (weekday) {
                   setState(() {
                     if (_reminderWeekdays.contains(weekday)) {
@@ -296,18 +414,36 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
 class _ReminderSection extends StatelessWidget {
   const _ReminderSection({
     required this.enabled,
+    required this.locationEnabled,
+    required this.isCapturingLocation,
     required this.time,
     required this.weekdays,
+    required this.locationEvent,
+    required this.locationLatitude,
+    required this.locationLongitude,
+    required this.locationRadiusController,
     required this.onEnabledChanged,
+    required this.onLocationEnabledChanged,
     required this.onPickTime,
+    required this.onCaptureLocation,
+    required this.onLocationEventChanged,
     required this.onWeekdayToggled,
   });
 
   final bool enabled;
+  final bool locationEnabled;
+  final bool isCapturingLocation;
   final TimeOfDay time;
   final Set<int> weekdays;
+  final LocationTriggerEvent locationEvent;
+  final double? locationLatitude;
+  final double? locationLongitude;
+  final TextEditingController locationRadiusController;
   final ValueChanged<bool> onEnabledChanged;
+  final ValueChanged<bool> onLocationEnabledChanged;
   final VoidCallback onPickTime;
+  final VoidCallback onCaptureLocation;
+  final ValueChanged<LocationTriggerEvent> onLocationEventChanged;
   final ValueChanged<int> onWeekdayToggled;
 
   @override
@@ -392,6 +528,81 @@ class _ReminderSection extends StatelessWidget {
                 ),
               ),
             ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: locationEnabled,
+              title: Text(l10n.locationReminderToggle),
+              onChanged: onLocationEnabledChanged,
+            ),
+            if (locationEnabled) ...[
+              const SizedBox(height: 8),
+              SegmentedButton<LocationTriggerEvent>(
+                segments: [
+                  ButtonSegment(
+                    value: LocationTriggerEvent.enter,
+                    label: Text(l10n.locationReminderEnter),
+                    icon: const Icon(Icons.login),
+                  ),
+                  ButtonSegment(
+                    value: LocationTriggerEvent.exit,
+                    label: Text(l10n.locationReminderExit),
+                    icon: const Icon(Icons.logout),
+                  ),
+                ],
+                selected: {locationEvent},
+                onSelectionChanged: (selection) {
+                  onLocationEventChanged(selection.single);
+                },
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: isCapturingLocation ? null : onCaptureLocation,
+                icon: isCapturingLocation
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.my_location),
+                label: Text(
+                  isCapturingLocation
+                      ? l10n.locationReminderCapturing
+                      : l10n.locationReminderUseCurrent,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _locationSummary(l10n),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: locationRadiusController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.locationReminderRadiusLabel,
+                  helperText: l10n.locationReminderRadiusHelper,
+                  border: const OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (!locationEnabled) {
+                    return null;
+                  }
+
+                  final radius = double.tryParse(value ?? '');
+                  if (radius == null || radius <= 0) {
+                    return l10n.locationReminderRadiusRequired;
+                  }
+
+                  if (locationLatitude == null || locationLongitude == null) {
+                    return l10n.locationReminderLocationRequired;
+                  }
+
+                  return null;
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -411,5 +622,18 @@ class _ReminderSection extends StatelessWidget {
       7 => l10n.weekdaySundayShort,
       _ => '',
     };
+  }
+
+  String _locationSummary(AppLocalizations l10n) {
+    final latitude = locationLatitude;
+    final longitude = locationLongitude;
+    if (latitude == null || longitude == null) {
+      return l10n.locationReminderNoLocation;
+    }
+
+    return l10n.locationReminderCoordinates(
+      latitude.toStringAsFixed(5),
+      longitude.toStringAsFixed(5),
+    );
   }
 }
