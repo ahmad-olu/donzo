@@ -246,6 +246,10 @@
     "@locationReminderUnavailable": {
         "description": "Snackbar shown when current location capture fails."
     },
+    "geofenceReminderUnavailableMessage": "Checklist saved, but location reminders could not start on this device.",
+    "@geofenceReminderUnavailableMessage": {
+        "description": "Snackbar shown after saving a checklist when geofence registration fails."
+    },
     "saveChecklistAction": "Save checklist",
     "@saveChecklistAction": {
         "description": "Button text for saving a checklist."

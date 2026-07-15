@@ -10,6 +10,7 @@ enum ChecklistSaveOutcome {
   notSaved,
   saved,
   savedWithReminderPermissionDenied,
+  savedWithGeofenceUnavailable,
 }
 
 @riverpod
@@ -57,14 +58,12 @@ class ChecklistsController extends _$ChecklistsController {
     );
 
     await repository.save(checklist);
-    final remindersScheduled = await _rescheduleReminders(
+    final reminderOutcome = await _rescheduleReminders(
       checklist: checklist,
     );
     ref.invalidateSelf();
     await future;
-    return remindersScheduled
-        ? ChecklistSaveOutcome.saved
-        : ChecklistSaveOutcome.savedWithReminderPermissionDenied;
+    return reminderOutcome;
   }
 
   Future<void> deleteChecklist(String id) async {
@@ -72,9 +71,14 @@ class ChecklistsController extends _$ChecklistsController {
     final checklist = await repository.read(id);
     await repository.delete(id);
     if (checklist != null && checklist.reminderTriggers.isNotEmpty) {
-      await ref
-          .read(reminderNotificationServiceProvider)
-          .cancelChecklistReminders(id);
+      if (_hasTimeTriggers(checklist.reminderTriggers)) {
+        await ref
+            .read(reminderNotificationServiceProvider)
+            .cancelChecklistReminders(id);
+      }
+      if (_hasLocationTriggers(checklist.reminderTriggers)) {
+        await ref.read(geofenceReminderServiceProvider).unregisterChecklist(id);
+      }
     }
     ref.invalidateSelf();
     await future;
@@ -115,15 +119,13 @@ class ChecklistsController extends _$ChecklistsController {
       updatedAt: DateTime.now(),
     );
     await repository.save(updatedChecklist);
-    final remindersScheduled = await _rescheduleReminders(
+    final reminderOutcome = await _rescheduleReminders(
       previousChecklist: checklist,
       checklist: updatedChecklist,
     );
     ref.invalidateSelf();
     await future;
-    return remindersScheduled
-        ? ChecklistSaveOutcome.saved
-        : ChecklistSaveOutcome.savedWithReminderPermissionDenied;
+    return reminderOutcome;
   }
 
   Future<void> toggleItem({
@@ -253,7 +255,7 @@ class ChecklistsController extends _$ChecklistsController {
     );
   }
 
-  Future<bool> _rescheduleReminders({
+  Future<ChecklistSaveOutcome> _rescheduleReminders({
     required Checklist checklist,
     Checklist? previousChecklist,
   }) async {
@@ -261,21 +263,55 @@ class ChecklistsController extends _$ChecklistsController {
         previousChecklist?.reminderTriggers.isNotEmpty ?? false;
     final hasReminders = checklist.reminderTriggers.isNotEmpty;
     if (!hadReminders && !hasReminders) {
-      return true;
+      return ChecklistSaveOutcome.saved;
     }
 
-    final reminderService = ref.read(reminderNotificationServiceProvider);
-    if (hadReminders) {
+    final previousTriggers = previousChecklist?.reminderTriggers ?? const [];
+    if (_hasTimeTriggers(previousTriggers)) {
+      final reminderService = ref.read(reminderNotificationServiceProvider);
       await reminderService.cancelChecklistReminders(checklist.id);
     }
-    if (hasReminders) {
-      return reminderService.scheduleChecklistTimeReminders(
+    if (_hasLocationTriggers(previousTriggers)) {
+      await ref
+          .read(geofenceReminderServiceProvider)
+          .unregisterChecklist(checklist.id);
+    }
+
+    if (_hasTimeTriggers(checklist.reminderTriggers)) {
+      final reminderService = ref.read(reminderNotificationServiceProvider);
+      final scheduled = await reminderService.scheduleChecklistTimeReminders(
         checklistId: checklist.id,
         checklistTitle: checklist.title,
         triggers: checklist.reminderTriggers,
       );
+      if (!scheduled) {
+        return ChecklistSaveOutcome.savedWithReminderPermissionDenied;
+      }
     }
 
-    return true;
+    if (_hasLocationTriggers(checklist.reminderTriggers)) {
+      final status = await ref
+          .read(geofenceReminderServiceProvider)
+          .registerChecklistGeofences(
+            checklistId: checklist.id,
+            checklistTitle: checklist.title,
+            triggers: checklist.reminderTriggers,
+          );
+      if (status == GeofenceRegistrationStatus.unavailable) {
+        return ChecklistSaveOutcome.savedWithGeofenceUnavailable;
+      }
+    }
+
+    return ChecklistSaveOutcome.saved;
+  }
+
+  bool _hasTimeTriggers(List<ReminderTrigger> triggers) {
+    return triggers.any((trigger) => trigger.type == ReminderTriggerType.time);
+  }
+
+  bool _hasLocationTriggers(List<ReminderTrigger> triggers) {
+    return triggers.any(
+      (trigger) => trigger.type == ReminderTriggerType.location,
+    );
   }
 }

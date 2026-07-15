@@ -265,6 +265,14 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
   }
 
   @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {}
+
+  @override
   Future<void> cancel(int id) async {
     cancelledIds.add(id);
   }

@@ -31,6 +31,13 @@ abstract interface class ReminderNotificationClient {
     required ReminderNotificationRepeat repeat,
   });
 
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  });
+
   Future<void> cancel(int id);
 }
 
@@ -151,6 +158,30 @@ class FlutterReminderNotificationClient implements ReminderNotificationClient {
         ReminderNotificationRepeat.weekly =>
           DateTimeComponents.dayOfWeekAndTime,
       },
+      payload: payload,
+    );
+  }
+
+  @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    await _notifications.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: channelDescription,
+        ),
+        iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+      ),
       payload: payload,
     );
   }
@@ -304,6 +335,30 @@ class ReminderNotificationService {
         notificationIdForChecklistReminder(checklistId, slot),
       );
     }
+  }
+
+  Future<bool> showChecklistGeofenceReminder({
+    required String checklistId,
+    required String checklistTitle,
+    required int slot,
+  }) async {
+    await initialize();
+
+    final granted = await _client.requestPermissions();
+    if (!granted) {
+      return false;
+    }
+
+    await _client.show(
+      id: notificationIdForChecklistReminder(
+        checklistId,
+        maxScheduledReminderSlotsPerChecklist + slot,
+      ),
+      title: 'Donezo reminder',
+      body: 'Check $checklistTitle.',
+      payload: payloadForChecklist(checklistId),
+    );
+    return true;
   }
 
   static String payloadForChecklist(String checklistId) {

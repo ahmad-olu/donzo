@@ -99,4 +99,12 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
     required DateTime scheduledAt,
     required ReminderNotificationRepeat repeat,
   }) async {}
+
+  @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {}
 }

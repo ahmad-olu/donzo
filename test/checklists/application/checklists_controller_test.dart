@@ -248,6 +248,87 @@ void main() {
         );
       },
     );
+
+    test(
+      'registers geofences when creating a checklist with a location trigger',
+      () async {
+        final repository = FakeChecklistRepository();
+        final geofenceClient = _FakeGeofenceReminderClient();
+        final container = ProviderContainer(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith(
+              (ref) => FakeHistoryRepository(),
+            ),
+            geofenceReminderClientProvider.overrideWith(
+              (ref) => geofenceClient,
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        await container.read(checklistsControllerProvider.future);
+
+        final outcome = await container
+            .read(checklistsControllerProvider.notifier)
+            .createChecklist(
+              title: 'Errand',
+              rawItemsText: 'Buy milk',
+              reminderTriggers: [
+                ReminderTrigger.location(
+                  latitude: 6.5244,
+                  longitude: 3.3792,
+                  radiusMeters: 150,
+                  event: LocationTriggerEvent.enter,
+                ),
+              ],
+            );
+
+        expect(outcome, ChecklistSaveOutcome.saved);
+        expect(geofenceClient.regions, hasLength(1));
+        expect(
+          geofenceClient.regions.single.checklistId,
+          repository.savedChecklists.single.id,
+        );
+      },
+    );
+
+    test('returns geofence fallback when registration fails', () async {
+      final repository = FakeChecklistRepository();
+      final geofenceClient = _FakeGeofenceReminderClient(
+        throwsOnRegister: true,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          checklistRepositoryProvider.overrideWith((ref) => repository),
+          historyRepositoryProvider.overrideWith(
+            (ref) => FakeHistoryRepository(),
+          ),
+          geofenceReminderClientProvider.overrideWith(
+            (ref) => geofenceClient,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(checklistsControllerProvider.future);
+
+      final outcome = await container
+          .read(checklistsControllerProvider.notifier)
+          .createChecklist(
+            title: 'Errand',
+            rawItemsText: 'Buy milk',
+            reminderTriggers: [
+              ReminderTrigger.location(
+                latitude: 6.5244,
+                longitude: 3.3792,
+                radiusMeters: 150,
+                event: LocationTriggerEvent.enter,
+              ),
+            ],
+          );
+
+      expect(outcome, ChecklistSaveOutcome.savedWithGeofenceUnavailable);
+      expect(repository.savedChecklists, hasLength(1));
+    });
   });
 }
 
@@ -296,7 +377,42 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
   }
 
   @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {}
+
+  @override
   Future<void> cancel(int id) async {
     cancelledIds.add(id);
+  }
+}
+
+class _FakeGeofenceReminderClient implements GeofenceReminderClient {
+  _FakeGeofenceReminderClient({this.throwsOnRegister = false});
+
+  final bool throwsOnRegister;
+  List<GeofenceReminderRegion> regions = [];
+
+  @override
+  Future<void> registerRegions({
+    required List<GeofenceReminderRegion> regions,
+    required GeofenceReminderTriggerHandler onTriggered,
+  }) async {
+    if (throwsOnRegister) {
+      throw Exception('unavailable');
+    }
+
+    this.regions = regions;
+  }
+
+  @override
+  Future<void> unregisterChecklist(String checklistId) async {
+    regions = [
+      for (final region in regions)
+        if (region.checklistId != checklistId) region,
+    ];
   }
 }

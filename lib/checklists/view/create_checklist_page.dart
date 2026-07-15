@@ -112,6 +112,12 @@ class _CreateChecklistPageState extends ConsumerState<CreateChecklistPage> {
             content: Text(l10n.notificationPermissionDeniedMessage),
           ),
         );
+      } else if (outcome == ChecklistSaveOutcome.savedWithGeofenceUnavailable) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.geofenceReminderUnavailableMessage),
+          ),
+        );
       }
       Navigator.of(context).pop();
     }

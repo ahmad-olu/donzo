@@ -246,6 +246,10 @@
     "@locationReminderUnavailable": {
         "description": "Mensaje cuando falla la captura de ubicación."
     },
+    "geofenceReminderUnavailableMessage": "Lista guardada, pero los recordatorios por ubicación no pudieron iniciarse en este dispositivo.",
+    "@geofenceReminderUnavailableMessage": {
+        "description": "Mensaje mostrado después de guardar una lista cuando falla el registro de geocercas."
+    },
     "saveChecklistAction": "Guardar lista",
     "@saveChecklistAction": {
         "description": "Texto del botón para guardar una lista."

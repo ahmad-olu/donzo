@@ -190,6 +190,7 @@ void main() {
           longitude: 3.3792,
         ),
       );
+      final geofenceClient = _FakeGeofenceReminderClient();
 
       await tester.pumpApp(
         const ChecklistsHomePage(),
@@ -199,6 +200,9 @@ void main() {
             historyRepositoryProvider.overrideWith((ref) => historyRepository),
             locationReminderClientProvider.overrideWith(
               (ref) => locationClient,
+            ),
+            geofenceReminderClientProvider.overrideWith(
+              (ref) => geofenceClient,
             ),
           ],
           child: child,
@@ -233,6 +237,68 @@ void main() {
       expect(trigger.locationEvent, LocationTriggerEvent.enter);
       expect(locationClient.requestPermissionCount, 0);
       expect(locationClient.getCurrentLocationCount, 1);
+      expect(geofenceClient.regions, hasLength(1));
+    });
+
+    testWidgets('warns when location reminder registration is unavailable', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repository = FakeChecklistRepository();
+      final historyRepository = FakeHistoryRepository();
+      final locationClient = _FakeLocationReminderClient(
+        location: const CapturedLocation(
+          latitude: 6.5244,
+          longitude: 3.3792,
+        ),
+      );
+      final geofenceClient = _FakeGeofenceReminderClient(
+        throwsOnRegister: true,
+      );
+
+      await tester.pumpApp(
+        const ChecklistsHomePage(),
+        wrapper: (child) => ProviderScope(
+          overrides: [
+            checklistRepositoryProvider.overrideWith((ref) => repository),
+            historyRepositoryProvider.overrideWith((ref) => historyRepository),
+            locationReminderClientProvider.overrideWith(
+              (ref) => locationClient,
+            ),
+            geofenceReminderClientProvider.overrideWith(
+              (ref) => geofenceClient,
+            ),
+          ],
+          child: child,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Errand');
+      await tester.enterText(find.byType(TextFormField).last, 'Buy milk');
+      await tester.drag(
+        find.byKey(const ValueKey('createChecklistFormList')),
+        const Offset(0, -620),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Location reminder'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use current location'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save checklist'));
+      await tester.pumpAndSettle();
+
+      expect(repository.savedChecklists, hasLength(1));
+      const unavailableMessage =
+          'Checklist saved, but location reminders could not start on '
+          'this device.';
+      expect(find.text(unavailableMessage), findsOneWidget);
     });
 
     testWidgets('validates very large pasted checklist text', (tester) async {
@@ -815,6 +881,14 @@ class _FakeReminderNotificationClient implements ReminderNotificationClient {
   }
 
   @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+  }) async {}
+
+  @override
   Future<void> cancel(int id) async {}
 }
 
@@ -847,5 +921,32 @@ class _FakeLocationReminderClient implements LocationReminderClient {
   Future<CapturedLocation> getCurrentLocation() async {
     getCurrentLocationCount++;
     return location;
+  }
+}
+
+class _FakeGeofenceReminderClient implements GeofenceReminderClient {
+  _FakeGeofenceReminderClient({this.throwsOnRegister = false});
+
+  final bool throwsOnRegister;
+  List<GeofenceReminderRegion> regions = [];
+
+  @override
+  Future<void> registerRegions({
+    required List<GeofenceReminderRegion> regions,
+    required GeofenceReminderTriggerHandler onTriggered,
+  }) async {
+    if (throwsOnRegister) {
+      throw Exception('unavailable');
+    }
+
+    this.regions = regions;
+  }
+
+  @override
+  Future<void> unregisterChecklist(String checklistId) async {
+    regions = [
+      for (final region in regions)
+        if (region.checklistId != checklistId) region,
+    ];
   }
 }
