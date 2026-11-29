@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:donezo/app/view/app_route.dart';
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/history/history.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -16,11 +18,22 @@ class ChecklistsHomePage extends ConsumerWidget {
     final checklists = ref.watch(checklistsControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Text(
+          l10n.appTitle,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
+        ),
+      ),
       body: checklists.when(
         data: (items) {
           if (items.isEmpty) {
-            return const _EmptyChecklistState();
+            return _EmptyChecklistState(
+              onCreate: () => _openCreateChecklist(context),
+            );
           }
 
           return _ChecklistList(items: items);
@@ -32,17 +45,19 @@ class ChecklistsHomePage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          unawaited(
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const CreateChecklistPage(),
-              ),
-            ),
-          );
-        },
+        onPressed: () => _openCreateChecklist(context),
         tooltip: l10n.createChecklistAction,
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+
+  void _openCreateChecklist(BuildContext context) {
+    unawaited(
+      Navigator.of(context).push(
+        fadeThroughRoute<void>(
+          builder: (_) => const CreateChecklistPage(),
+        ),
       ),
     );
   }
@@ -58,7 +73,14 @@ class _ChecklistList extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       itemBuilder: (context, index) {
-        return _ChecklistCard(checklist: items[index]);
+        final card = _ChecklistCard(checklist: items[index]);
+        if (MediaQuery.disableAnimationsOf(context)) {
+          return card;
+        }
+        return card
+            .animate()
+            .fadeIn(duration: 260.ms, delay: (index * 45).ms)
+            .slideY(begin: .04, end: 0, duration: 260.ms);
       },
       separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemCount: items.length,
@@ -79,25 +101,20 @@ class _ChecklistCard extends ConsumerWidget {
     final progress = checklist.completionPercentage;
 
     return Card(
-      elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(18),
         onTap: () {
           unawaited(
             Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              fadeThroughRoute<void>(
                 builder: (_) => ChecklistDetailPage(checklistId: checklist.id),
               ),
             ),
           );
         },
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -105,11 +122,29 @@ class _ChecklistCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      checklist.title,
-                      style: textTheme.titleMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          margin: const EdgeInsets.only(top: 6, right: 10),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            checklist.title,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
@@ -142,7 +177,29 @@ class _ChecklistCard extends ConsumerWidget {
               ),
               _LastCompletedText(checklistId: checklist.id),
               const SizedBox(height: 8),
-              LinearProgressIndicator(value: progress),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: progress),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : 260.ms,
+                builder: (context, animatedProgress, _) {
+                  return Semantics(
+                    label: l10n.checklistProgress(
+                      checklist.completedCount,
+                      checklist.totalCount,
+                    ),
+                    value: '${(animatedProgress * 100).round()}%',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        minHeight: 8,
+                        value: animatedProgress,
+                        backgroundColor: colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
@@ -275,7 +332,9 @@ class _ErrorState extends StatelessWidget {
 }
 
 class _EmptyChecklistState extends StatelessWidget {
-  const _EmptyChecklistState();
+  const _EmptyChecklistState({required this.onCreate});
+
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -290,14 +349,17 @@ class _EmptyChecklistState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.checklist,
-              size: 56,
+              Icons.done_all_rounded,
+              size: 52,
               color: colorScheme.primary,
             ),
             const SizedBox(height: 24),
             Text(
               l10n.emptyChecklistTitle,
-              style: textTheme.titleLarge,
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -307,6 +369,11 @@ class _EmptyChecklistState extends StatelessWidget {
                 color: colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: onCreate,
+              child: Text(l10n.createChecklistAction),
             ),
           ],
         ),

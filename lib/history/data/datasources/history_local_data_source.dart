@@ -38,12 +38,18 @@ class HiveHistoryLocalDataSource implements HistoryLocalDataSource {
 
   @override
   Future<List<CompletionSession>> readByChecklistId(String checklistId) async {
-    final sessions =
-        _box.values
-            .map(CompletionSessionRecordMapper.fromHiveMap)
-            .where((session) => session.checklistId == checklistId)
-            .toList()
-          ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    final sessions = <CompletionSession>[];
+    for (final value in _box.values) {
+      try {
+        final session = CompletionSessionRecordMapper.fromHiveMap(value);
+        if (session.checklistId == checklistId) {
+          sessions.add(session);
+        }
+      } on Object catch (_) {
+        // Ignore legacy records with an incompatible shape.
+      }
+    }
+    sessions.sort((a, b) => b.completedAt.compareTo(a.completedAt));
     return sessions;
   }
 

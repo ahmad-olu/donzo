@@ -1,39 +1,58 @@
 Donezo Store Upload Information
-================================
+===============================
+
+Use this file when preparing Donezo for Google Play or Apple App Store upload.
+Review every TODO before submission.
+
 
 App Identity
 ------------
 App name: Donezo
-Subtitle / Short tagline: Repeatable checklists for routines you do often.
-Package / Bundle ID: TODO
-Version name: 1.0.0
-Build number: 1
+Short tagline / subtitle: Reusable checklists for routines and reminders.
 Primary category: Productivity
 Secondary category: Utilities
-Content rating notes: No user-generated public content, no social features, no ads.
+Content rating notes: No public user-generated content, social features, ads, gambling, or commerce.
+
+Package / Bundle IDs
+--------------------
+Android application ID: TODO confirm final production ID
+iOS bundle ID: TODO confirm final production ID
+
+Version
+-------
+Version name: 1.0.0
+Build number: 1
+Release type: Initial release
 
 
-Short Description
------------------
-Create reusable checklists for everyday routines, track progress, and reset them when you are ready.
+Google Play Short Description
+-----------------------------
+Create reusable checklists, reset routines, and get time or location reminders.
+
+
+App Store Subtitle
+------------------
+Reusable checklists with reminders
 
 
 Long Description
 ----------------
-Donezo is a lightweight checklist app for routines you repeat often: leaving home, packing a bag, closing a shop, preparing for travel, or checking a workflow before you start.
+Donezo is a focused checklist app for routines you repeat often: leaving home, packing a bag, closing a shop, preparing for travel, or checking a workflow before you start.
 
-Create a checklist quickly by pasting one item per line. Donezo turns the text into clean, reusable checklist items and keeps your progress locally on your device.
+Create a checklist quickly by pasting one item per line. Donezo turns the text into clean, reusable checklist items, tracks your progress, and stores your data locally on your device.
 
 Core features:
 - Fast checklist creation from plain text
 - Reusable checklists for recurring routines
 - Manual, on-close, daily, weekly, and custom reset policies
+- Time reminders with daily or selected-weekday repeat schedules
+- Location reminders using arrive/leave triggers
 - Progress tracking for each checklist
 - Completion history with recent progress
-- Local-first data storage
+- Local-first checklist storage
 - Light and dark theme support
 
-Donezo is built for focused personal use. It avoids accounts, feeds, and unnecessary setup so you can open a checklist, mark items done, and move on.
+Donezo avoids accounts, feeds, and unnecessary setup. Open the checklist you need, mark items done, and move on.
 
 
 What's New In This Update
@@ -44,27 +63,30 @@ Includes:
 - Create and edit reusable checklists
 - Paste checklist items one per line
 - Track checked and unchecked items
-- Reset checklists manually or on a schedule
-- View completion history
-- Light and dark themes
-- Local-only checklist storage
+- Reset checklists manually, on close, daily, weekly, or on a custom interval
+- Add time reminders for checklists
+- Add location reminders for arriving at or leaving a place
+- Open checklist detail from reminder notifications
+- View recent completion history
+- Use light or dark mode
+- Store checklist data locally on device
 
 
 Keywords / Search Terms
 -----------------------
-checklist, todo, routine, productivity, packing list, daily checklist, reusable checklist, task list, reminder, habit, workflow
+checklist, todo, routine, productivity, packing list, daily checklist, reusable checklist, task list, reminder, location reminder, habit, workflow, errands
 
 
 Promotional Text
 ----------------
-Reusable checklists for the routines you do again and again.
+Reusable checklists for routines, errands, packing, and repeatable work.
 
 
 Privacy Summary
 ---------------
-Donezo stores checklist data locally on the user's device.
+Suggested current claim: Donezo stores checklist data locally on the user's device and does not require an account.
 
-Data collection: TODO confirm before upload.
+Data collection: TODO confirm final build before upload.
 Suggested current claim: No personal data is collected or shared by the app.
 
 Accounts: Not required.
@@ -78,19 +100,20 @@ Data Safety / Privacy Form Notes
 Use these only if they match the final release build:
 - Data collected: None
 - Data shared with third parties: No
-- Data encrypted in transit: Not applicable if no data leaves the device
-- Users can request data deletion: Not applicable for local-only data; users can delete app data or uninstall the app
+- Data encrypted in transit: Not applicable if no app data leaves the device
 - Account creation: Not supported
+- Data deletion: Users can delete checklists, clear app data, or uninstall the app
 
 
 Permissions
 -----------
 Current expected permissions:
-- Local notifications: only if reminders are enabled in the release build
-- Location: only if geofence reminders ship in the release build
+- Notifications: used only after the user enables reminder features.
+- Location while in use: used only when the user captures current location for a location reminder.
+- Background location: TODO only add/declare if background geofencing ships in the final release.
 
-Do not declare location permissions if location reminders are not included.
-Do not request notification permission before the user enables a reminder feature.
+Store permission explanation:
+Donezo uses notifications to remind users about their own checklists. Donezo uses location only when a user chooses to add a location reminder to a checklist.
 
 
 Support Information
@@ -102,9 +125,9 @@ Privacy policy URL: TODO
 
 Review Notes
 ------------
-Donezo is a local-first productivity app for creating reusable checklists. The app does not require an account. Checklist data is stored on the device.
+Donezo is a local-first productivity app for creating reusable checklists. The app does not require an account. Checklist data is stored on the user's device.
 
-If notification reminders are enabled in the submitted build, they are used only to remind the user about their own checklist.
+Notification reminders are used only for the user's own checklists. Location access is requested only when the user adds a location reminder and taps "Use current location".
 
 
 Screenshot Checklist
@@ -113,22 +136,30 @@ Prepare screenshots for:
 - Empty home screen
 - Checklist creation screen
 - Checklist detail with checked items
-- History screen
+- Time reminder setup
+- Location reminder setup
+- Completion history
 - Dark mode
 
 
 Pre-Upload Checklist
 --------------------
 - Confirm app icon
-- Confirm splash screen
-- Confirm package ID / bundle ID
+- Confirm splash / launch screen
+- Confirm Android application ID
+- Confirm iOS bundle ID
+- Confirm app display names per flavor
 - Confirm version and build number
-- Confirm privacy policy URL
 - Confirm support email
-- Confirm notification permission behavior
-- Confirm location permissions are absent unless geofencing ships
+- Confirm website, if any
+- Publish or confirm privacy policy URL
+- Confirm data safety / privacy form answers
+- Confirm notification permission prompt behavior
+- Confirm location permission prompt behavior
+- Confirm whether background geofencing is in scope for v1
 - Run flutter analyze
-- Run dart run custom_lint
+- Run dart run custom_lint, if required
 - Run flutter test
-- Build release APK/AAB for Play Store
+- Build production Android App Bundle for Play Store
 - Build iOS archive for App Store, if iOS ships
+- Smoke test release build on a physical device

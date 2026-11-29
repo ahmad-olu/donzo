@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:donezo/app/view/app_route.dart';
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:donezo/reminders/reminders.dart';
@@ -17,9 +18,19 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> {
+  late final AppLifecycleListener _lifecycleListener;
+
   @override
   void initState() {
     super.initState();
+
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          ref.invalidate(checklistsControllerProvider);
+        }
+      },
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(
@@ -31,10 +42,17 @@ class _AppState extends ConsumerState<App> {
   }
 
   @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: appNavigatorKey,
       title: 'Donezo',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -58,7 +76,7 @@ class _AppState extends ConsumerState<App> {
 
     unawaited(
       navigator.push(
-        MaterialPageRoute<void>(
+        fadeThroughRoute<void>(
           builder: (_) => ChecklistDetailPage(checklistId: checklistId),
         ),
       ),

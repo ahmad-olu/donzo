@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:donezo/app/view/app_route.dart';
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/history/history.dart';
 import 'package:donezo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ChecklistDetailPage extends ConsumerWidget {
@@ -105,7 +107,7 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
               onPressed: () {
                 unawaited(
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    fadeThroughRoute<void>(
                       builder: (_) => ChecklistHistoryPage(
                         checklistId: checklist.id,
                         checklistTitle: checklist.title,
@@ -121,7 +123,7 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
               onPressed: () {
                 unawaited(
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    fadeThroughRoute<void>(
                       builder: (_) => CreateChecklistPage(checklist: checklist),
                     ),
                   ),
@@ -145,30 +147,34 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
                 ),
               ),
               const SizedBox(height: 8),
-              LinearProgressIndicator(value: checklist.completionPercentage),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: checklist.completionPercentage),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : 260.ms,
+                builder: (context, progress, _) {
+                  return Semantics(
+                    label: l10n.checklistProgress(
+                      checklist.completedCount,
+                      checklist.totalCount,
+                    ),
+                    value: '${(progress * 100).round()}%',
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        minHeight: 10,
+                        value: progress,
+                        backgroundColor: colorScheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  );
+                },
+              ),
               const SizedBox(height: 16),
               for (final item in checklist.items)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: item.isChecked,
-                  title: Text(
-                    item.text,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    semanticsLabel: l10n.checklistItemSemanticLabel(
-                      item.text,
-                      item.isChecked
-                          ? l10n.checklistItemCheckedState
-                          : l10n.checklistItemUncheckedState,
-                    ),
-                    style: item.isChecked
-                        ? TextStyle(
-                            color: colorScheme.onSurfaceVariant,
-                            decoration: TextDecoration.lineThrough,
-                          )
-                        : null,
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
+                _ChecklistItemTile(
+                  key: ValueKey(item.id),
+                  item: item,
                   onChanged: (value) {
                     unawaited(
                       ref
@@ -176,20 +182,14 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
                           .toggleItem(
                             checklistId: checklist.id,
                             itemId: item.id,
-                            isChecked: value ?? false,
+                            isChecked: value,
                           ),
                     );
                   },
                 ),
               const SizedBox(height: 24),
               OutlinedButton.icon(
-                onPressed: () {
-                  unawaited(
-                    ref
-                        .read(checklistsControllerProvider.notifier)
-                        .resetChecklist(checklist.id),
-                  );
-                },
+                onPressed: _resetChecklist,
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.resetNowAction),
               ),
@@ -200,6 +200,70 @@ class _ChecklistDetailViewState extends ConsumerState<_ChecklistDetailView> {
         ),
       ),
     );
+  }
+
+  Future<void> _resetChecklist() async {
+    await ref
+        .read(checklistsControllerProvider.notifier)
+        .resetChecklist(checklist.id);
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.resetNowAction)),
+    );
+  }
+}
+
+class _ChecklistItemTile extends StatelessWidget {
+  const _ChecklistItemTile({
+    required this.item,
+    required this.onChanged,
+    super.key,
+  });
+
+  final ChecklistItem item;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    return Card(
+          child: CheckboxListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 2,
+            ),
+            value: item.isChecked,
+            title: AnimatedDefaultTextStyle(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : 180.ms,
+              style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                color: item.isChecked
+                    ? colorScheme.onSurfaceVariant
+                    : colorScheme.onSurface,
+                decoration: item.isChecked ? TextDecoration.lineThrough : null,
+              ),
+              child: Text(
+                item.text,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                semanticsLabel: l10n.checklistItemSemanticLabel(
+                  item.text,
+                  item.isChecked
+                      ? l10n.checklistItemCheckedState
+                      : l10n.checklistItemUncheckedState,
+                ),
+              ),
+            ),
+            controlAffinity: ListTileControlAffinity.leading,
+            onChanged: (value) => onChanged(value ?? false),
+          ),
+        )
+        .animate(key: ValueKey('${item.id}-${item.isChecked}'))
+        .fadeIn(duration: 180.ms);
   }
 }
 

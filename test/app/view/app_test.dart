@@ -2,6 +2,7 @@ import 'package:donezo/app/app.dart';
 import 'package:donezo/checklists/checklists.dart';
 import 'package:donezo/history/history.dart';
 import 'package:donezo/reminders/reminders.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,6 +23,31 @@ void main() {
         ),
       );
       expect(find.byType(ChecklistsHomePage), findsOneWidget);
+    });
+
+    testWidgets('renders with the dark theme', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(
+        () => tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            reminderNotificationClientProvider.overrideWith(
+              (ref) => _FakeReminderNotificationClient(),
+            ),
+          ],
+          child: const App(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        Theme.of(tester.element(find.byType(ChecklistsHomePage))).brightness,
+        Brightness.dark,
+      );
     });
 
     testWidgets('opens checklist detail from notification tap payload', (

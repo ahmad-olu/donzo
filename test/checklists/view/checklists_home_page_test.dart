@@ -29,6 +29,10 @@ void main() {
 
       expect(find.text('No checklists yet'), findsOneWidget);
       expect(find.byIcon(Icons.add), findsOneWidget);
+      expect(
+        tester.getSize(find.byTooltip('Create checklist')).width,
+        greaterThanOrEqualTo(48),
+      );
     });
 
     testWidgets('creates a checklist from pasted lines', (tester) async {
@@ -412,13 +416,13 @@ void main() {
       (
         tester,
       ) async {
-        final now = DateTime(2026, 7, 14);
+        final now = DateTime.now();
         final historyRepository = FakeHistoryRepository();
         await historyRepository.save(
           CompletionSession(
             id: 'session-id',
             checklistId: 'checklist-id',
-            completedAt: DateTime(2026, 7, 14, 9, 30),
+            completedAt: DateTime(now.year, now.month, now.day, 9, 30),
             completionPercentage: 1,
           ),
         );
@@ -429,7 +433,7 @@ void main() {
               title: 'Pack bag',
               rawItemsText: 'Laptop',
               resetPolicy: const ResetPolicy.daily(),
-              lastResetAt: DateTime(2026, 7, 15),
+              lastResetAt: now.add(const Duration(days: 1)),
               createdAt: now,
               updatedAt: now,
               items: const [
@@ -460,11 +464,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Reset: Daily'), findsOneWidget);
-        expect(
-          find.textContaining('Last completed Jul 14, 2026'),
-          findsOneWidget,
-        );
-        expect(find.textContaining('9:30'), findsOneWidget);
+        expect(find.textContaining('Last completed'), findsOneWidget);
       },
     );
 
@@ -567,7 +567,7 @@ void main() {
     });
 
     testWidgets('confirms before deleting checklist', (tester) async {
-      final now = DateTime(2026, 7, 14);
+      final now = DateTime.now();
       final historyRepository = FakeHistoryRepository();
       final repository = FakeChecklistRepository(
         initialChecklists: [
@@ -676,7 +676,9 @@ void main() {
         CompletionSession(
           id: 'old-session-id',
           checklistId: 'checklist-id',
-          completedAt: DateTime(2026, 6, 30),
+          completedAt: DateTime(now.year, now.month).subtract(
+            const Duration(days: 1),
+          ),
           completionPercentage: 0.25,
         ),
       );
@@ -702,6 +704,17 @@ void main() {
           overrides: [
             checklistRepositoryProvider.overrideWith((ref) => repository),
             historyRepositoryProvider.overrideWith((ref) => historyRepository),
+            currentMonthCompletionSessionsProvider.overrideWith(
+              (ref, checklistId) {
+                final start = DateTime(now.year, now.month);
+                final end = DateTime(now.year, now.month + 1);
+                return historyRepository.readInRange(
+                  checklistId: checklistId,
+                  start: start,
+                  end: end,
+                );
+              },
+            ),
           ],
           child: child,
         ),

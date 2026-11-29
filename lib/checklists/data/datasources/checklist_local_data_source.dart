@@ -26,9 +26,15 @@ class HiveChecklistLocalDataSource implements ChecklistLocalDataSource {
 
   @override
   Future<List<Checklist>> readAll() async {
-    return _box.values
-        .map(ChecklistRecordMapper.fromHiveMap)
-        .toList(growable: false);
+    final checklists = <Checklist>[];
+    for (final value in _box.values) {
+      try {
+        checklists.add(ChecklistRecordMapper.fromHiveMap(value));
+      } on Object catch (_) {
+        // Ignore legacy records with an incompatible shape.
+      }
+    }
+    return checklists;
   }
 
   @override
@@ -38,7 +44,11 @@ class HiveChecklistLocalDataSource implements ChecklistLocalDataSource {
       return null;
     }
 
-    return ChecklistRecordMapper.fromHiveMap(value);
+    try {
+      return ChecklistRecordMapper.fromHiveMap(value);
+    } on Object catch (_) {
+      return null;
+    }
   }
 
   @override
